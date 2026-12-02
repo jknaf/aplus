@@ -1,7 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { list, put } from '@vercel/blob';
+import { del, list, put } from '@vercel/blob';
 import { katalogLinks } from './_r2.js';
+import { preisSchluessel } from './preiskatalog.js';
 
 // Keine Preise auf der Website (Inhaber 13.11.2026): Der Code schaltet nur noch den Blätter-Katalog frei.
 // Gibt die Nettopreise des Skate-Katalogs nur gegen einen gültigen Code heraus. Zwei Arten:
@@ -69,6 +70,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const konfigurator = body.zweck === 'konfigurator';
   if (gleich(code, soll)) {
+    // Preis-Links (Katalog MIT Preisen, api/preiskatalog.ts): {preislink: true} zeigt den gültigen Schlüssel, legt ihn beim ersten Mal an;
+    // {preislink: 'sperren'} löscht ihn und legt einen neuen an, alle bisher verschickten Links sind damit tot.
+    if (body.preislink) {
+      try {
+        let aktuell = await preisSchluessel();
+        if (body.preislink === 'sperren' || !aktuell) {
+          const alt = (await list({ prefix: 'preislink/' })).blobs.map((b) => b.url);
+          await put(`preislink/${randomBytes(18).toString('base64url')}`, '1', { access: 'private', addRandomSuffix: false });
+          if (alt.length) await del(alt);
+          aktuell = await preisSchluessel();
+        }
+        return res.status(200).json(aktuell);
+      } catch { return res.status(503).json({ fehler: 'Die Preis-Links sind gerade nicht erreichbar. Bitte erneut versuchen.' }); }
+    }
     if (body.liste) {
       try { return res.status(200).json({ codes: await liste(soll) }); } catch { return res.status(503).json({ fehler: 'Liste gerade nicht lesbar.' }); }
     }

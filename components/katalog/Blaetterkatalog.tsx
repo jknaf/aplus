@@ -80,9 +80,9 @@ const Blaetterkatalog: React.FC<{ links: { ansehen: string }; onClose: () => voi
 
   const knopf = 'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold uppercase tracking-wider transition-colors';
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex flex-col bg-brand-dark select-none print:hidden" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()} role="dialog" aria-label={titel ?? t('Katalog und Preisliste 2026', 'Catalogue and price list 2026', 'Catalogue et liste de prix 2026')}>
+    <div className="fixed inset-0 z-[80] flex flex-col bg-brand-dark select-none print:hidden" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()} role="dialog" aria-label={titel ?? t('Katalog 2026', 'Catalogue 2026', 'Catalogue 2026')}>
       <div className="flex items-center gap-3 px-4 py-3 text-white">
-        <span className="font-heading font-extrabold uppercase tracking-tight truncate">{titel ?? t('Katalog und Preisliste 2026', 'Catalogue and price list 2026', 'Catalogue et tarifs 2026')}</span>
+        <span className="font-heading font-extrabold uppercase tracking-tight truncate">{titel ?? t('Katalog 2026', 'Catalogue 2026', 'Catalogue 2026')}</span>
         <span className="font-mono text-xs text-white/60 shrink-0">{anzahl ? `${seite + 1} / ${anzahl}` : ''}{anzahl && fertig < anzahl ? ` · ${t('lädt', 'loading', 'chargement')} ${fertig}/${anzahl}` : ''}</span>
         <button type="button" onClick={onClose} aria-label={t('Schließen', 'Close', 'Fermer')} className={`${knopf} ml-auto text-white hover:text-brand-orange`}>
           <span className="material-symbols-outlined text-2xl">close</span>

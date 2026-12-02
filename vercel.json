@@ -199,6 +199,7 @@
     { "source": "/projekte/umkleide-freibad{/}?", "destination": "/projekte/schnecke-umkleidekabine", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/preise/:t/:l", "destination": "/api/preiskatalog?t=:t&l=:l" },
     { "source": "/projekte", "destination": "/index.html" },
     { "source": "/produkte", "destination": "/index.html" },
     { "source": "/ueber-uns", "destination": "/index.html" },

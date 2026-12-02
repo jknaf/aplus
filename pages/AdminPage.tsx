@@ -27,6 +27,44 @@ type GaWerte = { besucher: number; sitzungen: number; verweildauer: number };
 type GaDaten = GaWerte & { vorher: GaWerte; quellen: { quelle: string; besucher: number }[]; einstieg: { seite: string; sitzungen: number; absprung: number }[] };
 type GscDaten = Zeile & { vorher: Zeile; suchbegriffe?: Suchbegriff[]; begriffe: Zeile[]; chancen: Zeile[]; kern: Kern[]; seiten: Zeile[]; ohneKlick: Zeile[] };
 type Probe = { stand: string; liste: { begriff: string; platz: number | null; davor: string[] }[] };
+// Preis-Links: der Katalog MIT Preisen, nur für Kunden, die A+ ihn schickt. Die Website selbst zeigt ihn ohne Preise.
+const SPRACHEN = [['de', 'Deutsch'], ['en', 'Englisch'], ['fr', 'Französisch']] as const;
+const PreisLinks: React.FC<{ laden: (sperren?: boolean) => Promise<{ schluessel?: string; seit?: string; fehler?: string }> }> = ({ laden }) => {
+  const [stand, setStand] = useState<{ schluessel?: string; seit?: string; fehler?: string } | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+  const [kopiert, setKopiert] = useState('');
+  useEffect(() => { laden().then(setStand); }, [laden]);
+  const sperren = async () => {
+    if (!window.confirm('Alle bisher verschickten Preis-Links funktionieren danach nicht mehr. Es gibt sofort drei neue Links. Fortfahren?')) return;
+    setLaeuft(true); setStand(await laden(true)); setLaeuft(false);
+  };
+  const link = (l: string) => `${window.location.origin}/preise/${stand?.schluessel}/${l}`;
+  const kopieren = (l: string) => { navigator.clipboard?.writeText(link(l)); setKopiert(l); };
+  return (
+    <div className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.05)] p-6 max-w-4xl">
+      <h2 className="font-heading font-extrabold text-xl text-brand-dark mb-2">Katalog mit Preisen</h2>
+      <p className="text-sm text-brand-muted mb-5">Diese Links öffnen den Katalog mit allen Preisen. Schicken Sie sie nur an Kunden, die Preise sehen sollen. Auf der Website steht der Katalog ohne Preise.</p>
+      {!stand && <p className="text-sm text-brand-muted">Links werden geladen …</p>}
+      {stand?.fehler && <p className="text-sm text-red-700" role="alert">{stand.fehler}</p>}
+      {stand?.schluessel && <>
+        <div className="space-y-3">
+          {SPRACHEN.map(([l, name]) => (
+            <div key={l} className="flex flex-wrap items-center gap-3">
+              <span className="w-28 font-mono text-xs uppercase tracking-widest text-brand-muted">{name}</span>
+              <a href={link(l)} target="_blank" rel="noreferrer" className="flex-1 min-w-[240px] font-mono text-sm break-all text-brand-dark underline">{link(l)}</a>
+              <button type="button" onClick={() => kopieren(l)} className="px-4 py-2 rounded-lg border border-brand-dark/15 text-sm font-semibold hover:border-brand-orange">{kopiert === l ? 'Kopiert' : 'Kopieren'}</button>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 pt-5 border-t border-brand-dark/10 flex flex-wrap items-center gap-4">
+          <button type="button" onClick={sperren} disabled={laeuft} className={knopf}>{laeuft ? 'Sperre …' : 'Links sperren'}</button>
+          <p className="text-sm text-brand-muted flex-1 min-w-[240px]">Gültig seit {stand.seit && zeit(stand.seit)}. Sperren macht alle verschickten Links ungültig und erzeugt drei neue.</p>
+        </div>
+      </>}
+    </div>
+  );
+};
+
 export type AnalyseDaten = { ga: GaDaten | { fehler: string }; gsc: GscDaten | { fehler: string }; plaetze?: Probe | null };
 const FEST: Probe = { stand: STICHPROBE_STAND, liste: STICHPROBE };
 
@@ -260,14 +298,14 @@ const Analyse: React.FC<{ laden: (tage: number, begriffe?: string[]) => Promise<
 };
 
 const AdminPage: React.FC = () => {
-  const { betreiber, freischalten, kundencode, codeliste, analyse, abmelden } = usePreise();
+  const { betreiber, freischalten, kundencode, codeliste, preislink, analyse, abmelden } = usePreise();
   const [codes, setCodes] = useState<CodeZeile[] | null>(null);
   const [anmeldung, setAnmeldung] = useState('');
   const [fuer, setFuer] = useState('');
   const [art, setArt] = useState<'preise' | 'konfigurator'>('preise');
   const [neu, setNeu] = useState<{ code?: string; bis?: string; fehler?: string } | null>(null);
   const [laeuft, setLaeuft] = useState(false);
-  const [reiter, setReiter] = useState<'codes' | 'analyse'>('codes');
+  const [reiter, setReiter] = useState<'codes' | 'preislinks' | 'analyse'>('codes');
 
   const laden = useCallback(async () => setCodes(await codeliste()), [codeliste]);
   useEffect(() => { if (betreiber) laden(); }, [betreiber, laden]);
@@ -304,12 +342,12 @@ const AdminPage: React.FC = () => {
         ) : (
           <>
             <div className="flex gap-2 mb-6" role="tablist">
-              {([['codes', 'Kundencodes'], ['analyse', 'Analyse']] as const).map(([id, name]) => (
+              {([['codes', 'Kundencodes'], ['preislinks', 'Preis-Links'], ['analyse', 'Analyse']] as const).map(([id, name]) => (
                 <button key={id} type="button" role="tab" aria-selected={reiter === id} onClick={() => setReiter(id)}
                   className={`px-5 py-2.5 rounded-lg text-sm font-bold uppercase tracking-wider ${reiter === id ? 'bg-brand-dark text-white' : 'bg-white text-brand-dark border border-brand-dark/15'}`}>{name}</button>
               ))}
             </div>
-            {reiter === 'analyse' ? <Analyse laden={analyse} /> : <>
+            {reiter === 'analyse' ? <Analyse laden={analyse} /> : reiter === 'preislinks' ? <PreisLinks laden={preislink} /> : <>
             <form onSubmit={erzeugen} className="flex flex-wrap items-end gap-3 bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.05)] p-5 mb-4">
               <label className="flex-1 min-w-[240px]">
                 <span className="block font-mono text-xs uppercase tracking-widest text-brand-muted mb-2">Für wen *</span>

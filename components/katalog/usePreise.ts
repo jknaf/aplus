@@ -90,7 +90,14 @@ export const usePreise = () => {
 
   const abmelden = useCallback(() => { merken(null); setBetreiber(null); setKatalog(null); }, []);
 
-  return { katalog, freischalten, betreiber: !!betreiber, kundencode, codeliste, analyse, abmelden };
+  // Nur für /admin: Schlüssel der Preis-Links (Katalog mit Preisen); sperren = neuer Schlüssel, alte Links tot
+  const preislink = useCallback(async (sperren = false): Promise<{ schluessel?: string; seit?: string; fehler?: string }> => {
+    if (!betreiber) return { fehler: 'Nicht angemeldet.' };
+    const { ok, daten } = await abfragen({ code: betreiber, preislink: sperren ? 'sperren' : true }).catch(() => ({ ok: false, daten: {} as Record<string, string> }));
+    return ok && daten.schluessel ? daten : { fehler: daten.fehler ?? 'Die Preis-Links sind gerade nicht erreichbar.' };
+  }, [betreiber]);
+
+  return { katalog, freischalten, betreiber: !!betreiber, kundencode, codeliste, preislink, analyse, abmelden };
 };
 
 // Konfigurator: ohne Freischaltung nur Vorlagen ansehen. Frei mit Betreiber-Code (dauerhaft) oder K-Code (FREI_TAGE im Browser).

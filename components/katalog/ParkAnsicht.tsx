@@ -100,8 +100,12 @@ const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, b
       }),
       extra && laden(extra).then((g) => {
         if (!g) return;
+        // Sonderteile aus Archicad ohne Material: Geländer stahlgrau, Betonteile (z. B. Bogen G014) mit Licht, damit die Form lesbar bleibt
         const stahl = new THREE.MeshBasicMaterial({ color: '#B4B8BC' });
-        const o = g.clone(true); o.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).material = stahl; }); sc.add(o);
+        const beton = new THREE.MeshLambertMaterial({ color: '#D2CFC8', side: THREE.DoubleSide });
+        const sonne = new THREE.DirectionalLight('#ffffff', 1.2); sonne.position.set(-8, 20, 12);
+        sc.add(new THREE.HemisphereLight('#ffffff', '#8a8780', 2.2), sonne);   // wirkt nur auf beton, die Katalogmodelle sind unlit
+        const o = g.clone(true); o.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).material = /Gel(ä|ae)nder|Rail|Stahl/i.test(`${m.name} ${m.parent?.name ?? ''}`) ? stahl : beton; }); sc.add(o);
       }),
     ]).then(async () => {
       if (aus) return;

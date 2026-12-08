@@ -93,6 +93,21 @@
    "extensions": {
     "KHR_materials_unlit": {}
    }
+  },
+  {
+   "doubleSided": true,
+   "name": "Stahl Blech_web.001",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 4,
+     "texCoord": 1
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   },
+   "extensions": {
+    "KHR_materials_unlit": {}
+   }
   }
  ],
  "meshes": [
@@ -142,6 +157,16 @@
      },
      "indices": 18,
      "material": 3
+    },
+    {
+     "attributes": {
+      "POSITION": 19,
+      "NORMAL": 20,
+      "TEXCOORD_0": 21,
+      "TEXCOORD_1": 22
+     },
+     "indices": 23,
+     "material": 4
     }
    ]
   }
@@ -150,6 +175,10 @@
   {
    "sampler": 0,
    "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
   },
   {
    "sampler": 0,
@@ -254,41 +283,41 @@
   {
    "bufferView": 9,
    "componentType": 5126,
-   "count": 963,
+   "count": 954,
    "max": [
-    2.811178207397461,
+    -2.110321044921875,
     1.880000114440918,
-    1.25
+    0.07500000298023224
    ],
    "min": [
     -2.261319160461426,
-    0.00613035075366497,
-    -1.24399995803833
+    0.800000011920929,
+    -0.07500000298023224
    ],
    "type": "VEC3"
   },
   {
    "bufferView": 10,
    "componentType": 5126,
-   "count": 963,
+   "count": 954,
    "type": "VEC3"
   },
   {
    "bufferView": 11,
    "componentType": 5126,
-   "count": 963,
+   "count": 954,
    "type": "VEC2"
   },
   {
    "bufferView": 12,
    "componentType": 5126,
-   "count": 963,
+   "count": 954,
    "type": "VEC2"
   },
   {
    "bufferView": 13,
    "componentType": 5123,
-   "count": 963,
+   "count": 954,
    "type": "SCALAR"
   },
   {
@@ -329,6 +358,46 @@
    "bufferView": 18,
    "componentType": 5123,
    "count": 72,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 19,
+   "componentType": 5126,
+   "count": 9,
+   "max": [
+    2.811178207397461,
+    0.1171388104557991,
+    1.25
+   ],
+   "min": [
+    2.5679962635040283,
+    0.00613035075366497,
+    -1.24399995803833
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 20,
+   "componentType": 5126,
+   "count": 9,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 21,
+   "componentType": 5126,
+   "count": 9,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 22,
+   "componentType": 5126,
+   "count": 9,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 23,
+   "componentType": 5123,
+   "count": 9,
    "type": "SCALAR"
   }
  ],
@@ -389,62 +458,92 @@
   },
   {
    "buffer": 0,
-   "byteLength": 11556,
+   "byteLength": 11448,
    "byteOffset": 62132,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 11556,
-   "byteOffset": 73688,
+   "byteLength": 11448,
+   "byteOffset": 73580,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 7704,
-   "byteOffset": 85244,
+   "byteLength": 7632,
+   "byteOffset": 85028,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 7704,
-   "byteOffset": 92948,
+   "byteLength": 7632,
+   "byteOffset": 92660,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 1926,
-   "byteOffset": 100652,
+   "byteLength": 1908,
+   "byteOffset": 100292,
    "target": 34963
   },
   {
    "buffer": 0,
    "byteLength": 864,
-   "byteOffset": 102580,
+   "byteOffset": 102200,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 864,
-   "byteOffset": 103444,
+   "byteOffset": 103064,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 576,
-   "byteOffset": 104308,
+   "byteOffset": 103928,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 576,
-   "byteOffset": 104884,
+   "byteOffset": 104504,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 144,
-   "byteOffset": 105460,
+   "byteOffset": 105080,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteLength": 108,
+   "byteOffset": 105224,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 108,
+   "byteOffset": 105332,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 72,
+   "byteOffset": 105440,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 72,
+   "byteOffset": 105512,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 18,
+   "byteOffset": 105584,
    "target": 34963
   }
  ],

@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.070",
+   "name": "Schatten.078",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.077",
+   "name": "Beton_web.074",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -66,7 +66,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl_web.065",
+   "name": "Stahl_web.075",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 2,
@@ -153,14 +153,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    2.209320068359375,
+    2.2526400089263916,
     0.0020000000949949026,
-    0.18411000072956085
+    0.1732800006866455
    ],
    "min": [
     -1.732800006866455,
     0.0020000000949949026,
-    -0.4873500168323517
+    -0.47652000188827515
    ],
    "type": "VEC3"
   },
@@ -225,7 +225,7 @@
   {
    "bufferView": 9,
    "componentType": 5126,
-   "count": 72,
+   "count": 66,
    "max": [
     1.725000023841858,
     1.2300000190734863,
@@ -233,7 +233,7 @@
    ],
    "min": [
     -1.725000023841858,
-    0.04715700447559357,
+    0.04815700277686119,
     -0.06000000238418579
    ],
    "type": "VEC3"
@@ -241,25 +241,25 @@
   {
    "bufferView": 10,
    "componentType": 5126,
-   "count": 72,
+   "count": 66,
    "type": "VEC3"
   },
   {
    "bufferView": 11,
    "componentType": 5126,
-   "count": 72,
+   "count": 66,
    "type": "VEC2"
   },
   {
    "bufferView": 12,
    "componentType": 5126,
-   "count": 72,
+   "count": 66,
    "type": "VEC2"
   },
   {
    "bufferView": 13,
    "componentType": 5123,
-   "count": 72,
+   "count": 66,
    "type": "SCALAR"
   }
  ],
@@ -320,32 +320,32 @@
   },
   {
    "buffer": 0,
-   "byteLength": 864,
+   "byteLength": 792,
    "byteOffset": 34160,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 864,
-   "byteOffset": 35024,
+   "byteLength": 792,
+   "byteOffset": 34952,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 576,
-   "byteOffset": 35888,
+   "byteLength": 528,
+   "byteOffset": 35744,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 576,
-   "byteOffset": 36464,
+   "byteLength": 528,
+   "byteOffset": 36272,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 144,
-   "byteOffset": 37040,
+   "byteLength": 132,
+   "byteOffset": 36800,
    "target": 34963
   }
  ],
@@ -357,7 +357,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 37184,
+   "byteLength": 36932,
    "uri": "railslide-123.bin"
   }
  ],

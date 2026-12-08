@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.023",
+   "name": "Schatten.024",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.025",
+   "name": "Beton_web.026",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -182,14 +182,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    1.8237543106079102,
+    1.8301539421081543,
     0.001999974250793457,
-    0.7423651218414307
+    0.7295657396316528
    ],
    "min": [
     -1.0305116176605225,
     0.001999974250793457,
-    -0.8575597405433655
+    -0.838360607624054
    ],
    "type": "VEC3"
   },
@@ -254,15 +254,15 @@
   {
    "bufferView": 9,
    "componentType": 5126,
-   "count": 12,
+   "count": 6,
    "max": [
-    -0.7410000562667847,
+    -0.7423955798149109,
     0.1001676693558693,
     0.625
    ],
    "min": [
     -1.001395583152771,
-    -8.94564600173453e-09,
+    0.003748656716197729,
     -0.625
    ],
    "type": "VEC3"
@@ -270,25 +270,25 @@
   {
    "bufferView": 10,
    "componentType": 5126,
-   "count": 12,
+   "count": 6,
    "type": "VEC3"
   },
   {
    "bufferView": 11,
    "componentType": 5126,
-   "count": 12,
+   "count": 6,
    "type": "VEC2"
   },
   {
    "bufferView": 12,
    "componentType": 5126,
-   "count": 12,
+   "count": 6,
    "type": "VEC2"
   },
   {
    "bufferView": 13,
    "componentType": 5123,
-   "count": 12,
+   "count": 6,
    "type": "SCALAR"
   },
   {
@@ -389,62 +389,62 @@
   },
   {
    "buffer": 0,
-   "byteLength": 144,
+   "byteLength": 72,
    "byteOffset": 8584,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 144,
+   "byteLength": 72,
+   "byteOffset": 8656,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48,
    "byteOffset": 8728,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 96,
-   "byteOffset": 8872,
+   "byteLength": 48,
+   "byteOffset": 8776,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 96,
-   "byteOffset": 8968,
-   "target": 34962
-  },
-  {
-   "buffer": 0,
-   "byteLength": 24,
-   "byteOffset": 9064,
+   "byteLength": 12,
+   "byteOffset": 8824,
    "target": 34963
   },
   {
    "buffer": 0,
    "byteLength": 648,
-   "byteOffset": 9088,
+   "byteOffset": 8836,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 648,
-   "byteOffset": 9736,
+   "byteOffset": 9484,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 432,
-   "byteOffset": 10384,
+   "byteOffset": 10132,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 432,
-   "byteOffset": 10816,
+   "byteOffset": 10564,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 108,
-   "byteOffset": 11248,
+   "byteOffset": 10996,
    "target": 34963
   }
  ],
@@ -456,7 +456,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 11356,
+   "byteLength": 11104,
    "uri": "bank-75l.bin"
   }
  ],

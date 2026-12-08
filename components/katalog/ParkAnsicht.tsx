@@ -3,11 +3,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-export interface ParkTeil { slug: string; m: number[] }
+// g = Elementgruppe (A10 …), s = Stücklisten-Slug, wenn das Modell ein eigenes ac-Modell ist
+export interface ParkTeil { slug: string; m: number[]; g?: string | null; s?: string }
+// Hervorhebung: eine Gruppe oder ein Stücklisten-Element, die übrigen Teile blass
+export type Wahl = { g: string } | { slug: string } | null;
 // Erdböschung wie boeschung() in heft_szenen.py: Oberkante [x0, y0, x1, y1] auf Höhe h, Fuß auf z = 0, offen = Seiten ohne Fläche
 export type Boeschung = [number[], number[], number | number[], (string | string[] | null)?, number[][][]?];
 // beiHover: dreht sich nur, solange die Maus darüber ist (Geräte ohne Maus: dauerhaft, bis jemand das Modell berührt)
-interface Props { teile: ParkTeil[]; extra: string | null; flaeche: number[] | null; boeschung?: Boeschung[] | null; alt: string; beiHover?: boolean }
+interface Props { teile: ParkTeil[]; extra: string | null; flaeche: number[] | null; boeschung?: Boeschung[] | null; alt: string; beiHover?: boolean; wahl?: Wahl; onGruppe?: (g: string) => void }
 
 // Drehbarer Skatepark aus den fertigen Katalogmodellen: jedes Teil ist ein Katalog-glTF, die Matrix kommt aus Blender
 // (08_Preisliste/heft_szenen.py, LAGE). Licht ist eingebacken (unbeleuchtete Materialien), deshalb ohne Lampen.
@@ -65,8 +68,21 @@ const boeschungBauen = ([a, b, h, offen, dreiecke = []]: Boeschung) => {
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
 };
 
-const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, beiHover }) => {
+const passt = (t: ParkTeil, w: Wahl) => !w || ('g' in w ? t.g === w.g : (t.s ?? t.slug) === w.slug);
+const blass = (o: THREE.Object3D, an: boolean) => o.traverse((m) => {
+  const mat = (m as THREE.Mesh).material as THREE.Material | undefined;
+  if (!mat) return;
+  mat.transparent = an || m.name === 'Schatten'; mat.opacity = an ? 0.15 : 1;
+  if (m.name !== 'Schatten') mat.depthWrite = !an;
+});
+
+const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, beiHover, wahl = null, onGruppe }) => {
   const feld = useRef<HTMLDivElement>(null);
+  const stuecke = useRef<{ t: ParkTeil; o: THREE.Object3D }[]>([]);
+  const extraObj = useRef<THREE.Object3D | null>(null);
+  const marken = useRef<Map<string, THREE.Mesh>>(new Map());
+  const wahlRef = useRef(wahl); wahlRef.current = wahl;
+  const klick = useRef(onGruppe); klick.current = onGruppe;
   const [geladen, setGeladen] = useState(false);
   const [fertig, setFertig] = useState(0);
 
@@ -74,6 +90,7 @@ const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, b
     const el = feld.current;
     if (!el) return;
     let aus = false;
+    const liste: { t: ParkTeil; o: THREE.Object3D }[] = []; stuecke.current = liste;   // je Lauf eigene Liste (StrictMode startet zweimal)
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     r.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // 2 kostet bei großen Fenstern spürbar Bildrate
     r.toneMapping = THREE.NoToneMapping;
@@ -97,6 +114,8 @@ const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, b
         const w = new THREE.Group(); w.matrixAutoUpdate = false;
         w.matrix.copy(C).multiply(new THREE.Matrix4().set(...(t.m as [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number]))).multiply(Ci);
         const o = g.clone(true); schatten(o, Math.abs(t.m[11]) < 0.02); w.add(o); sc.add(w);   // m[11] = Höhe z
+        o.traverse((m) => { const k = m as THREE.Mesh; if (k.isMesh) k.material = (k.material as THREE.Material).clone(); });   // eigenes Material: blass je Teil
+        liste.push({ t, o }); blass(o, !passt(t, wahlRef.current));
       }),
       extra && laden(extra).then((g) => {
         if (!g) return;
@@ -106,6 +125,7 @@ const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, b
         const sonne = new THREE.DirectionalLight('#ffffff', 1.2); sonne.position.set(-8, 20, 12);
         sc.add(new THREE.HemisphereLight('#ffffff', '#8a8780', 2.2), sonne);   // wirkt nur auf beton, die Katalogmodelle sind unlit
         const o = g.clone(true); o.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).material = /Gel(ä|ae)nder|Rail|Stahl/i.test(`${m.name} ${m.parent?.name ?? ''}`) ? stahl : beton; }); sc.add(o);
+        if (!aus) extraObj.current = o; blass(o, !!wahlRef.current);
       }),
     ]).then(async () => {
       if (aus) return;
@@ -127,6 +147,23 @@ const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, b
       sc.traverse((m) => { const mat = (m as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined; if (mat?.map) r.initTexture(mat.map); });
       await r.compileAsync(sc, cam);
       if (aus) return;
+      // Marken A10, B10 … über der Mitte jeder Elementgruppe
+      sc.updateMatrixWorld(true);   // Teile haben matrixAutoUpdate aus: Weltlage vor dem Messen selbst nachziehen
+      const boxen = new Map<string, THREE.Box3>();
+      liste.forEach(({ t, o }) => { if (t.g) o.traverse((m) => { if ((m as THREE.Mesh).isMesh && m.name !== 'Schatten') boxen.set(t.g!, (boxen.get(t.g!) ?? new THREE.Box3()).expandByObject(m)); }); });   // ohne Schattenplatten, die ragen zur Seite
+      boxen.forEach((b, g) => {   // Name flach auf dem Boden vor der Gruppe, wie aufgemalt
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+        const cx = cv.getContext('2d')!;
+        cx.font = 'bold 96px ui-monospace, Menlo, monospace'; cx.fillStyle = '#4F6B3A'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText(g, 128, 68);
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+        const k = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), mat);
+        k.rotation.x = -Math.PI / 2; k.renderOrder = 2;
+        k.position.set((b.min.x + b.max.x) / 2, 0.005, b.max.z + 0.9);   // +z = Seite zur Startkamera
+        k.userData.g = g; sc.add(k); marken.current.set(g, k);
+      });
+      markenStil();
       r.render(sc, cam); r.domElement.style.opacity = '1'; setGeladen(true);
       if (!nurHover) setTimeout(() => { ctl.autoRotate = true; }, 300);
     });
@@ -134,9 +171,30 @@ const ParkAnsicht: React.FC<Props> = ({ teile, extra, flaeche, boeschung, alt, b
     const nurHover = !!beiHover && matchMedia('(hover: hover)').matches;
     const an = () => { ctl.autoRotate = true; }, ab = () => { ctl.autoRotate = false; };
     if (nurHover) { el.addEventListener('pointerenter', an); el.addEventListener('pointerleave', ab); }
+    // Klick auf einen Gruppennamen am Boden (nur ohne Ziehen, sonst war es Drehen)
+    const ray = new THREE.Raycaster(); let unten: [number, number] | null = null;
+    const druck = (e: PointerEvent) => { unten = [e.clientX, e.clientY]; };
+    const los = (e: PointerEvent) => {
+      if (!unten || Math.hypot(e.clientX - unten[0], e.clientY - unten[1]) > 5) return;
+      const b = r.domElement.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), cam);
+      const h = ray.intersectObjects([...marken.current.values()])[0];
+      if (h) klick.current?.(h.object.userData.g);
+    };
+    r.domElement.addEventListener('pointerdown', druck); r.domElement.addEventListener('pointerup', los);
     r.setAnimationLoop(() => { ctl.update(); r.render(sc, cam); });
-    return () => { aus = true; el.removeEventListener('pointerenter', an); el.removeEventListener('pointerleave', ab); ro.disconnect(); r.setAnimationLoop(null); ctl.dispose(); r.dispose(); el.removeChild(r.domElement); };
+    return () => { aus = true; marken.current.clear(); r.domElement.removeEventListener('pointerdown', druck); r.domElement.removeEventListener('pointerup', los); extraObj.current = null; el.removeEventListener('pointerenter', an); el.removeEventListener('pointerleave', ab); ro.disconnect(); r.setAnimationLoop(null); ctl.dispose(); r.dispose(); el.removeChild(r.domElement); };
   }, [teile, extra, flaeche, boeschung, beiHover]);
+
+  function markenStil() {
+    const w = wahlRef.current;
+    marken.current.forEach((k, g) => { (k.material as THREE.MeshBasicMaterial).opacity = !w || ('g' in w && w.g === g) ? 1 : 0.3; });
+  }
+  useEffect(() => {
+    stuecke.current.forEach(({ t, o }) => blass(o, !passt(t, wahl)));
+    if (extraObj.current) blass(extraObj.current, !!wahl);
+    markenStil();
+  }, [wahl]);
 
   return (
     <div ref={feld} className="relative w-full h-full cursor-grab">

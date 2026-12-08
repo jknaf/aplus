@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.053",
+   "name": "Schatten.057",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.059",
+   "name": "Beton_web.053",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -66,7 +66,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl_web.050",
+   "name": "Stahl_web.057",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 2,
@@ -81,7 +81,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Kantenwinkel_web.035",
+   "name": "Kantenwinkel_web.038",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 3,
@@ -182,14 +182,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    1.5225666761398315,
+    1.5890177488327026,
     0.0019999975338578224,
     0.8515474200248718
    ],
    "min": [
-    -0.8515474796295166,
+    -0.845506489276886,
     0.0019999975338578224,
-    -1.0272045135498047
+    -1.009081482887268
    ],
    "type": "VEC3"
   },
@@ -254,7 +254,7 @@
   {
    "bufferView": 9,
    "componentType": 5126,
-   "count": 36,
+   "count": 24,
    "max": [
     0.8200000524520874,
     0.10006129741668701,
@@ -262,7 +262,7 @@
    ],
    "min": [
     -0.8216534852981567,
-    -1.0010209328115138e-09,
+    -1.0010136053395513e-09,
     -0.8200000524520874
    ],
    "type": "VEC3"
@@ -270,25 +270,25 @@
   {
    "bufferView": 10,
    "componentType": 5126,
-   "count": 36,
+   "count": 24,
    "type": "VEC3"
   },
   {
    "bufferView": 11,
    "componentType": 5126,
-   "count": 36,
+   "count": 24,
    "type": "VEC2"
   },
   {
    "bufferView": 12,
    "componentType": 5126,
-   "count": 36,
+   "count": 24,
    "type": "VEC2"
   },
   {
    "bufferView": 13,
    "componentType": 5123,
-   "count": 36,
+   "count": 24,
    "type": "SCALAR"
   },
   {
@@ -389,62 +389,62 @@
   },
   {
    "buffer": 0,
-   "byteLength": 432,
+   "byteLength": 288,
    "byteOffset": 14128,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 432,
-   "byteOffset": 14560,
-   "target": 34962
-  },
-  {
-   "buffer": 0,
    "byteLength": 288,
-   "byteOffset": 14992,
+   "byteOffset": 14416,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 288,
-   "byteOffset": 15280,
+   "byteLength": 192,
+   "byteOffset": 14704,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 72,
-   "byteOffset": 15568,
+   "byteLength": 192,
+   "byteOffset": 14896,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48,
+   "byteOffset": 15088,
    "target": 34963
   },
   {
    "buffer": 0,
    "byteLength": 576,
-   "byteOffset": 15640,
+   "byteOffset": 15136,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 576,
-   "byteOffset": 16216,
+   "byteOffset": 15712,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 384,
-   "byteOffset": 16792,
+   "byteOffset": 16288,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 384,
-   "byteOffset": 17176,
+   "byteOffset": 16672,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 96,
-   "byteOffset": 17560,
+   "byteOffset": 17056,
    "target": 34963
   }
  ],
@@ -456,7 +456,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 17656,
+   "byteLength": 17152,
    "uri": "hip-75.bin"
   }
  ],

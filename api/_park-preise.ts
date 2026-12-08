@@ -81,9 +81,9 @@ const PARK_PREISE: Record<string, string> = {
   "skatepark-19:A19": "19.712 €",
   "skatepark-19:B19": "23.606 €",
   "skatepark-19:C19": "21.290 €",
-  "skatepark-20": "91.889 €",
+  "skatepark-20": "92.435 €",
   "skatepark-20:A20": "20.728 €",
-  "skatepark-20:B20": "39.631 €",
+  "skatepark-20:B20": "40.177 €",
   "skatepark-20:C20": "29.229 €",
   "skatepark-21": "99.665 €",
   "skatepark-21:A21": "28.192 €",
@@ -97,9 +97,9 @@ const PARK_PREISE: Record<string, string> = {
   "skatepark-23:A23": "19.266 €",
   "skatepark-23:B23": "28.195 €",
   "skatepark-23:C23": "15.244 €",
-  "skatepark-24": "126.389 €",
+  "skatepark-24": "126.753 €",
   "skatepark-24:A24": "35.612 €",
-  "skatepark-24:B24": "62.141 €",
+  "skatepark-24:B24": "62.505 €",
   "skatepark-24:C24": "28.636 €"
 };
 export default PARK_PREISE;

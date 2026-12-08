@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.062",
+   "name": "Schatten.067",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.069",
+   "name": "Beton_web.063",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -66,7 +66,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl_web.057",
+   "name": "Stahl_web.067",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 2,
@@ -81,7 +81,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Kantenwinkel_web.044",
+   "name": "Kantenwinkel_web.048",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 3,
@@ -182,14 +182,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    1.960239052772522,
+    2.038339376449585,
     0.0019999961368739605,
     0.35145097970962524
    ],
    "min": [
     -1.062239408493042,
     0.0019999961368739605,
-    -0.53108149766922
+    -0.5232714414596558
    ],
    "type": "VEC3"
   },

@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.028",
+   "name": "Schatten.029",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.030",
+   "name": "Beton_web.031",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -184,12 +184,12 @@
    "max": [
     0.8847136497497559,
     0.0019999968353658915,
-    0.7106086015701294
+    0.6728102564811707
    ],
    "min": [
-    -0.8464498519897461,
+    -0.8388901948928833,
     0.0019999968353658915,
-    -0.846682608127594
+    -0.8391229510307312
    ],
    "type": "VEC3"
   },
@@ -254,7 +254,7 @@
   {
    "bufferView": 9,
    "componentType": 5126,
-   "count": 504,
+   "count": 492,
    "max": [
     0.8454654812812805,
     0.9782000780105591,
@@ -262,7 +262,7 @@
    ],
    "min": [
     -0.7990000247955322,
-    -3.662228853507088e-10,
+    0.003972826525568962,
     -0.625
    ],
    "type": "VEC3"
@@ -270,25 +270,25 @@
   {
    "bufferView": 10,
    "componentType": 5126,
-   "count": 504,
+   "count": 492,
    "type": "VEC3"
   },
   {
    "bufferView": 11,
    "componentType": 5126,
-   "count": 504,
+   "count": 492,
    "type": "VEC2"
   },
   {
    "bufferView": 12,
    "componentType": 5126,
-   "count": 504,
+   "count": 492,
    "type": "VEC2"
   },
   {
    "bufferView": 13,
    "componentType": 5123,
-   "count": 504,
+   "count": 492,
    "type": "SCALAR"
   },
   {
@@ -389,62 +389,62 @@
   },
   {
    "buffer": 0,
-   "byteLength": 6048,
+   "byteLength": 5904,
    "byteOffset": 12236,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 6048,
-   "byteOffset": 18284,
+   "byteLength": 5904,
+   "byteOffset": 18140,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 4032,
-   "byteOffset": 24332,
+   "byteLength": 3936,
+   "byteOffset": 24044,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 4032,
-   "byteOffset": 28364,
+   "byteLength": 3936,
+   "byteOffset": 27980,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 1008,
-   "byteOffset": 32396,
+   "byteLength": 984,
+   "byteOffset": 31916,
    "target": 34963
   },
   {
    "buffer": 0,
    "byteLength": 1728,
-   "byteOffset": 33404,
+   "byteOffset": 32900,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 1728,
-   "byteOffset": 35132,
+   "byteOffset": 34628,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 1152,
-   "byteOffset": 36860,
+   "byteOffset": 36356,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 1152,
-   "byteOffset": 38012,
+   "byteOffset": 37508,
    "target": 34962
   },
   {
    "buffer": 0,
    "byteLength": 288,
-   "byteOffset": 39164,
+   "byteOffset": 38660,
    "target": 34963
   }
  ],
@@ -456,7 +456,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 39452,
+   "byteLength": 38948,
    "uri": "coping-ramp-98.bin"
   }
  ],

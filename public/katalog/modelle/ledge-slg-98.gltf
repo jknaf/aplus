@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.065",
+   "name": "Schatten.070",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.072",
+   "name": "Beton_web.066",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -66,7 +66,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl_web.060",
+   "name": "Stahl_web.070",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 2,
@@ -153,14 +153,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    2.5915920734405518,
+    2.6732401847839355,
     0.0020000000949949026,
-    0.40824002027511597
+    0.3900960087776184
    ],
    "min": [
     -1.672248125076294,
     0.0020000000949949026,
-    -0.6259680390357971
+    -0.589680016040802
    ],
    "type": "VEC3"
   },
@@ -225,7 +225,7 @@
   {
    "bufferView": 9,
    "componentType": 5126,
-   "count": 360,
+   "count": 336,
    "max": [
     1.6500000953674316,
     0.9610000252723694,
@@ -233,7 +233,7 @@
    ],
    "min": [
     -1.6560001373291016,
-    0.004000000189989805,
+    0.005000000353902578,
     -0.2410000115633011
    ],
    "type": "VEC3"
@@ -241,25 +241,25 @@
   {
    "bufferView": 10,
    "componentType": 5126,
-   "count": 360,
+   "count": 336,
    "type": "VEC3"
   },
   {
    "bufferView": 11,
    "componentType": 5126,
-   "count": 360,
+   "count": 336,
    "type": "VEC2"
   },
   {
    "bufferView": 12,
    "componentType": 5126,
-   "count": 360,
+   "count": 336,
    "type": "VEC2"
   },
   {
    "bufferView": 13,
    "componentType": 5123,
-   "count": 360,
+   "count": 336,
    "type": "SCALAR"
   }
  ],
@@ -320,32 +320,32 @@
   },
   {
    "buffer": 0,
-   "byteLength": 4320,
+   "byteLength": 4032,
    "byteOffset": 33280,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 4320,
-   "byteOffset": 37600,
+   "byteLength": 4032,
+   "byteOffset": 37312,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 2880,
-   "byteOffset": 41920,
+   "byteLength": 2688,
+   "byteOffset": 41344,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 2880,
-   "byteOffset": 44800,
+   "byteLength": 2688,
+   "byteOffset": 44032,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 720,
-   "byteOffset": 47680,
+   "byteLength": 672,
+   "byteOffset": 46720,
    "target": 34963
   }
  ],
@@ -357,7 +357,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 48400,
+   "byteLength": 47392,
    "uri": "ledge-slg-98.bin"
   }
  ],

@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.080",
+   "name": "Schatten.092",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.087",
+   "name": "Beton_web.099",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -66,7 +66,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Kantenwinkel_web.055",
+   "name": "Kantenwinkel_web.062",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 2,
@@ -153,14 +153,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    1.6585718393325806,
+    1.686683177947998,
     0.0015004832530394197,
-    0.7730631232261658
+    0.759007453918457
    ],
    "min": [
     -0.6535897254943848,
     0.0015004832530394197,
-    -0.9276757836341858
+    -0.9136200547218323
    ],
    "type": "VEC3"
   },

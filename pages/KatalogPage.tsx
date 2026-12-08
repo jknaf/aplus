@@ -8,7 +8,7 @@ import { konfiguratorFrei, useKonfiguratorFrei, usePreise } from '../components/
 import CodeDialog, { useKonfiguratorCode } from '../components/katalog/CodeDialog';
 import { gruppenName, teilName } from '../localized';
 import { anzahlImPark, merken } from '../components/konfigurator/merkliste';
-import type { ParkTeil, Boeschung } from '../components/katalog/ParkAnsicht';
+import type { ParkTeil, Boeschung, Wahl } from '../components/katalog/ParkAnsicht';
 import Plankopf, { Kopfleiste } from '../components/Plankopf';
 
 const ParkAnsicht = lazy(() => import('../components/katalog/ParkAnsicht'));
@@ -37,6 +37,7 @@ interface Beispiel {
   gruppen: { teil: string; h: string; l: number; b: number }[];
   stueckliste: { slug: string; name: string; anzahl: number }[];
   bild: string; extra: string | null; flaeche: number[] | null; boeschung?: Boeschung[] | null; teile: ParkTeil[];
+  eigene?: ParkTeil[];   // Archicad-Teile mit eigener Form als eigenes gebackenes Modell (ac-<id>), nur für die 3D-Ansicht
 }
 
 const qm = (p: Beispiel) => Math.round(parseFloat(p.laenge_m.replace(',', '.')) * parseFloat(p.breite_m.replace(',', '.')));
@@ -196,6 +197,10 @@ const ParkDetail: React.FC<{
 }> = ({ p, onClose, vor, zurueck }) => {
   const t = useT();
   const lang = useLang();
+  const [wahl, setWahl] = useState<Wahl>(null);
+  useEffect(() => setWahl(null), [p.id]);
+  // zweiter Klick auf dasselbe hebt die Hervorhebung auf
+  const waehle = (w: { g: string } | { slug: string }) => setWahl((a) => (JSON.stringify(a) === JSON.stringify(w) ? null : w));
   useEffect(() => {
     const esc = (ev: KeyboardEvent) => ev.key === 'Escape' && onClose();
     window.addEventListener('keydown', esc);
@@ -210,7 +215,7 @@ const ParkDetail: React.FC<{
         </button>
         <div className="relative aspect-[4/3] md:aspect-auto bg-[radial-gradient(ellipse_at_50%_40%,#ffffff_0%,#E5E3DC_75%)]">
           <Suspense fallback={null}>
-            <ParkAnsicht key={p.id} teile={p.teile} extra={p.extra} flaeche={p.flaeche} boeschung={p.boeschung} alt={`${t('3D-Modell', '3D model', 'Modèle 3D')} ${p.name}`} />
+            <ParkAnsicht key={p.id} teile={p.teile} extra={p.extra} flaeche={p.flaeche} boeschung={p.boeschung} alt={`${t('3D-Modell', '3D model', 'Modèle 3D')} ${p.name}`} wahl={wahl} onGruppe={(g) => waehle({ g })} />
           </Suspense>
           <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-brand-muted pointer-events-none">
             <span className="material-symbols-outlined text-base">3d_rotation</span> {t("Ziehen zum Drehen · Scrollen zum Zoomen", "Drag to rotate · scroll to zoom", "Glisser pour tourner · défiler pour zoomer")}
@@ -232,22 +237,24 @@ const ParkDetail: React.FC<{
           </dl>
 
           <h3 className="font-mono text-xs uppercase tracking-widest text-brand-muted mb-1">{t("Elementgruppen", "Element groups", "Groupes d'éléments")}</h3>
-          <dl className="mb-8">
+          <div className="mb-8">
             {p.gruppen.map((g) => (
-              <div key={g.teil} className="grid grid-cols-[auto_1fr] items-baseline gap-4 py-2.5 border-b border-brand-dark/5 text-sm">
-                <dt className="font-mono font-bold text-brand-orange w-10">{g.teil}</dt>
-                <dd className="text-brand-muted">H {g.h} · L {g.l} · B {g.b} cm</dd>
-              </div>
+              <button key={g.teil} type="button" onClick={() => waehle({ g: g.teil })} aria-pressed={!!wahl && 'g' in wahl && wahl.g === g.teil}
+                className={`w-full text-left grid grid-cols-[auto_1fr] items-baseline gap-4 py-2.5 border-b border-brand-dark/5 text-sm hover:bg-white/60 ${wahl && !('g' in wahl && wahl.g === g.teil) ? 'opacity-50' : ''}`}>
+                <span className="font-mono font-bold text-brand-orange w-10">{g.teil}</span>
+                <span className="text-brand-muted">H {g.h} · L {g.l} · B {g.b} cm</span>
+              </button>
             ))}
-          </dl>
+          </div>
 
           <h3 className="font-mono text-xs uppercase tracking-widest text-brand-muted mb-1">{t("Stückliste", "Parts list", "Liste des pièces")}</h3>
           <ul className="mb-6">
             {p.stueckliste.map((t) => (
-              <li key={t.slug}>
-                <Link to={`/katalog/${t.slug}`} className="flex justify-between gap-6 py-2 border-b border-brand-dark/5 text-sm text-brand-dark hover:text-brand-orange">
+              <li key={t.slug} className={`flex items-center gap-3 border-b border-brand-dark/5 ${wahl && !('slug' in wahl && wahl.slug === t.slug) ? 'opacity-50' : ''}`}>
+                <button type="button" onClick={() => waehle({ slug: t.slug })} aria-pressed={!!wahl && 'slug' in wahl && wahl.slug === t.slug} className="flex-1 flex justify-between gap-6 py-2 text-left text-sm text-brand-dark hover:text-brand-orange">
                   <span>{teilName(t.name, lang)}</span><span className="font-mono text-brand-muted">{t.anzahl} ×</span>
-                </Link>
+                </button>
+                <Link to={`/katalog/${t.slug}`} aria-label={teilName(t.name, lang)} className="text-brand-muted hover:text-brand-orange"><span className="material-symbols-outlined text-base">arrow_forward</span></Link>
               </li>
             ))}
           </ul>
@@ -367,7 +374,7 @@ const KatalogPage: React.FC = () => {
 
   useEffect(() => {
     fetch('/katalog/katalog.json').then((r) => r.json()).then(setKatalog).catch(() => setKatalog(null));
-    fetch('/katalog/parks.json').then((r) => r.json()).then((d: { parks: Beispiel[] }) => setParks([...d.parks].sort((a, b) => b.nr - a.nr)))   // große Anlagen zuerst, kleine über den Filter.catch(() => setParks([]));
+    fetch('/katalog/parks.json').then((r) => r.json()).then((d: { parks: Beispiel[] }) => setParks(d.parks.map((p) => ({ ...p, teile: [...p.teile, ...(p.eigene ?? [])] })).sort((a, b) => b.nr - a.nr)))   // große Anlagen zuerst, kleine über den Filter.catch(() => setParks([]));
     // 3D-Code schon laden, während man die Übersicht ansieht: spart nach dem Klick bis zu 0,25 s
     const t = setTimeout(() => import('@google/model-viewer'), 1500);
     return () => clearTimeout(t);
@@ -506,7 +513,7 @@ const KatalogPage: React.FC = () => {
             </div>
             {!parkTreffer.length && <p className="text-center text-brand-muted py-12">{t("Kein Park passt zu diesem Filter.", "No park matches this filter.", "Aucun parc ne correspond à ce filtre.")}</p>}
             {!suche.trim() && <MehrLaden rest={parkTreffer.length - reihenParks * PARKS_JE_REIHE} onClick={() => setReihenParks((n) => n + 1)} />}
-            <p className="text-xl leading-relaxed text-brand-dark/75 max-w-3xl mt-10">{t("Jeder Park ist aus unseren Einzelelementen zusammengestellt, mit Fläche und Stückliste. Im Detail drehen Sie die Anlage in 3D.", "Every park is put together from our individual elements, with area and parts list. In the detail view you can rotate the park in 3D.", "Chaque parc est composé de nos éléments individuels, avec surface et liste des pièces. Dans la vue détaillée, vous pouvez faire pivoter l'installation en 3D.")}</p>
+            <p className="text-xl leading-relaxed text-brand-dark/75 max-w-3xl mt-10">{t("Jeder Park ist aus unseren Einzelelementen zusammengestellt, mit Fläche und Stückliste. Klicken Sie auf einen Park, um ihn in 3D zu drehen und von allen Seiten anzusehen.", "Every park is put together from our individual elements, with area and parts list. Click a park to rotate it in 3D and view it from every side.", "Chaque parc est composé de nos éléments individuels, avec surface et liste des pièces. Cliquez sur un parc pour le faire pivoter en 3D et le voir sous tous les angles.")}</p>
           </div>
         )}
 

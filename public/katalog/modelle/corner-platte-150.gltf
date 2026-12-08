@@ -36,7 +36,7 @@
  "materials": [
   {
    "doubleSided": true,
-   "name": "Beton_web.001",
+   "name": "Beton_web.038",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0,
@@ -52,7 +52,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.001",
+   "name": "Schatten.036",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1
@@ -164,14 +164,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    0.9331162571907043,
+    0.9224699139595032,
     0.0020000000949949026,
-    1.1270568370819092
+    1.1084256172180176
    ],
    "min": [
-    -0.8574749231338501,
+    -0.8421707153320312,
     0.0020000000949949026,
-    -1.1366337537765503
+    -1.1140100955963135
    ],
    "type": "VEC3"
   },

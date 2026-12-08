@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.003",
+   "name": "Schatten.004",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -124,14 +124,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    3.3492400646209717,
+    3.383650064468384,
     0.0020000000949949026,
     0.11470000445842743
    ],
    "min": [
     -2.9019100666046143,
     0.0020000000949949026,
-    -0.19499000906944275
+    -0.25234001874923706
    ],
    "type": "VEC3"
   },

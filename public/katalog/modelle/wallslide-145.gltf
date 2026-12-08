@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.085",
+   "name": "Schatten.098",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.094",
+   "name": "Beton_web.107",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -66,10 +66,25 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl_web.071",
+   "name": "Stahl_web.082",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 2,
+     "texCoord": 1
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   },
+   "extensions": {
+    "KHR_materials_unlit": {}
+   }
+  },
+  {
+   "doubleSided": true,
+   "name": "Stahl Blech_web.037",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 3,
      "texCoord": 1
     },
     "metallicFactor": 0,
@@ -117,6 +132,16 @@
      },
      "indices": 13,
      "material": 2
+    },
+    {
+     "attributes": {
+      "POSITION": 14,
+      "NORMAL": 15,
+      "TEXCOORD_0": 16,
+      "TEXCOORD_1": 17
+     },
+     "indices": 18,
+     "material": 3
     }
    ]
   }
@@ -125,6 +150,10 @@
   {
    "sampler": 0,
    "source": 0
+  },
+  {
+   "sampler": 0,
+   "source": 1
   },
   {
    "sampler": 0,
@@ -153,14 +182,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    3.4175872802734375,
+    3.519986867904663,
     0.0020000000949949026,
-    0.24319906532764435
+    0.21759915351867676
    ],
    "min": [
     -2.099191427230835,
     0.0020000000949949026,
-    -0.5375979542732239
+    -0.5119979977607727
    ],
    "type": "VEC3"
   },
@@ -225,7 +254,7 @@
   {
    "bufferView": 9,
    "componentType": 5126,
-   "count": 93,
+   "count": 81,
    "max": [
     2.049975633621216,
     1.4500000476837158,
@@ -233,7 +262,7 @@
    ],
    "min": [
     -2.0499746799468994,
-    0.03115900047123432,
+    0.032159000635147095,
     -0.06000000238418579
    ],
    "type": "VEC3"
@@ -241,25 +270,65 @@
   {
    "bufferView": 10,
    "componentType": 5126,
-   "count": 93,
+   "count": 81,
    "type": "VEC3"
   },
   {
    "bufferView": 11,
    "componentType": 5126,
-   "count": 93,
+   "count": 81,
    "type": "VEC2"
   },
   {
    "bufferView": 12,
    "componentType": 5126,
-   "count": 93,
+   "count": 81,
    "type": "VEC2"
   },
   {
    "bufferView": 13,
    "componentType": 5123,
-   "count": 93,
+   "count": 81,
+   "type": "SCALAR"
+  },
+  {
+   "bufferView": 14,
+   "componentType": 5126,
+   "count": 6,
+   "max": [
+    2.0103750228881836,
+    0.03615900129079819,
+    0.020000001415610313
+   ],
+   "min": [
+    1.9839756488800049,
+    0.03615900129079819,
+    -0.020000001415610313
+   ],
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 15,
+   "componentType": 5126,
+   "count": 6,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 16,
+   "componentType": 5126,
+   "count": 6,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 17,
+   "componentType": 5126,
+   "count": 6,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 18,
+   "componentType": 5123,
+   "count": 6,
    "type": "SCALAR"
   }
  ],
@@ -320,32 +389,62 @@
   },
   {
    "buffer": 0,
-   "byteLength": 1116,
+   "byteLength": 972,
    "byteOffset": 29120,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 1116,
-   "byteOffset": 30236,
+   "byteLength": 972,
+   "byteOffset": 30092,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 744,
-   "byteOffset": 31352,
+   "byteLength": 648,
+   "byteOffset": 31064,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 744,
-   "byteOffset": 32096,
+   "byteLength": 648,
+   "byteOffset": 31712,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteLength": 186,
-   "byteOffset": 32840,
+   "byteLength": 162,
+   "byteOffset": 32360,
+   "target": 34963
+  },
+  {
+   "buffer": 0,
+   "byteLength": 72,
+   "byteOffset": 32524,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 72,
+   "byteOffset": 32596,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48,
+   "byteOffset": 32668,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 48,
+   "byteOffset": 32716,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteLength": 12,
+   "byteOffset": 32764,
    "target": 34963
   }
  ],
@@ -357,7 +456,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 33028,
+   "byteLength": 32776,
    "uri": "wallslide-145.bin"
   }
  ],

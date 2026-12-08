@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.068",
+   "name": "Schatten.076",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl_web.063",
+   "name": "Stahl_web.073",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -124,14 +124,14 @@
    "componentType": 5126,
    "count": 4,
    "max": [
-    1.9142184257507324,
+    1.9429603815078735,
     0.0020000000949949026,
     0.0632324069738388
    ],
    "min": [
     -1.5520671606063843,
     0.0020000000949949026,
-    -0.09772281348705292
+    -0.1264648139476776
    ],
    "type": "VEC3"
   },

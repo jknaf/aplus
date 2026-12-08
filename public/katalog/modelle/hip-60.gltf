@@ -37,7 +37,7 @@
   {
    "alphaMode": "BLEND",
    "doubleSided": false,
-   "name": "Schatten.055",
+   "name": "Schatten.019",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 0
@@ -51,7 +51,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Beton_web.051",
+   "name": "Beton_web.021",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1,
@@ -66,7 +66,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl_web.055",
+   "name": "Stahl_web.019",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 2,
@@ -81,7 +81,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Kantenwinkel_web.036",
+   "name": "Kantenwinkel_web.019",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 3,
@@ -96,7 +96,7 @@
   },
   {
    "doubleSided": true,
-   "name": "Stahl Blech_web.021",
+   "name": "Stahl Blech_web.019",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 4,

@@ -72,7 +72,7 @@ const passt = (t: ParkTeil, w: Wahl) => !w || ('g' in w ? t.g === w.g : (t.s ?? 
 const blass = (o: THREE.Object3D, an: boolean) => o.traverse((m) => {
   const mat = (m as THREE.Mesh).material as THREE.Material | undefined;
   if (!mat) return;
-  mat.transparent = an || m.name === 'Schatten'; mat.opacity = an ? 0.4 : 1;   // 0.15 ließ den Park fast verschwinden (09.12.)
+  mat.transparent = an || m.name === 'Schatten'; mat.opacity = an ? 0.15 : 1;
   if (m.name !== 'Schatten') mat.depthWrite = !an;
 });
 

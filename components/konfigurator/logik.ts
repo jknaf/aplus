@@ -792,6 +792,23 @@ const verbinder = (felder: Zusatz[], ctx: Ctx): Zusatz[] => {
 
 // ---------- Prüfregeln (Abschnitt 5) ----------
 
+// Tiefe der Anlaufzone (F03): 5 m, außer eine Rampe steht innerhalb davon gegenüber (Mini-Ramp):
+// dann reicht die Flat bis zu ihr, eine Mindestlänge gibt es nicht (Inhaber 14.12.2026)
+const anlaufTiefe = (t: Teil, vorne: Seite, park: Park, ctx: Ctx): number => {
+  const hw = hochWelt(t, ctx.masse[t.slug])!;
+  let tiefe = ANLAUF;
+  for (const o of park.teile) {
+    const mo = ctx.masse[o.slug];
+    if (o.id === t.id || art(o.slug, ctx) !== 'rampe' || !mo?.hoch || !hochAchsig(mo) || istKurve(o.slug)) continue;
+    if (skalar(hochWelt(o, mo)!, hw) > -0.9) continue; // nur Rampen, die zurückschauen
+    const so = seiteIn(o, mo, hw);
+    const d = minus(so.mitte, vorne.mitte);
+    const abstand = skalar(d, vorne.normale);
+    if (abstand > 0.01 && abstand < tiefe && Math.abs(skalar(d, vorne.tangente)) < (vorne.laenge + so.laenge) / 2 - 0.1) tiefe = abstand;
+  }
+  return tiefe;
+};
+
 // Anlaufzonen (F03) der freien Rampen-Vorderseiten; in Bowls und Snake-Runs entfällt das, dort ist die Mitte Fahrfläche
 const anlaufZonen = (teile: Teil[], park: Park, ctx: Ctx): V[][] => {
   const mitKurve = new Set(gruppen(park, ctx).filter((g) => g.some((t) => istKurve(t.slug))).flatMap((g) => g.map((t) => t.id)));
@@ -800,7 +817,7 @@ const anlaufZonen = (teile: Teil[], park: Park, ctx: Ctx): V[][] => {
     const m = ctx.masse[t.slug];
     if (art(t.slug, ctx) !== 'rampe' || !m.hoch || !hochAchsig(m) || istKurve(t.slug) || mitKurve.has(t.id)) continue;
     const vorne = seiteIn(t, m, mal(hochWelt(t, m)!, -1));
-    if (!anliegend(vorne, t.id, park, ctx)) out.push(zoneVor(vorne, ANLAUF));
+    if (!anliegend(vorne, t.id, park, ctx)) out.push(zoneVor(vorne, anlaufTiefe(t, vorne, park, ctx)));
   }
   return out;
 };
@@ -844,7 +861,7 @@ export const pruefen = (park: Park, ctx: Ctx): Hinweis[] => {
     }
     // F03: 5 m Anlauf vor jeder Rampe
     if (!mitKurve.has(t.id) && !anliegend(vorne, t.id, park, ctx)) {
-      const z = zoneVor(vorne, ANLAUF);
+      const z = zoneVor(vorne, anlaufTiefe(t, vorne, park, ctx));
       if (!imFeld(z, park.flaeche, 0.3) || zoneBelegt(z, t.id)) {
         out.push({ id: `anlauf-${t.id}`, stufe: 'gelb', teile: [t.id], text: tt(`Vor ${name(t)} fehlen 5 m freie Anlauffläche.`, `${name(t)} needs 5 m of clear run-up area in front of it.`, `Il manque 5 m de zone d'élan dégagée devant ${name(t)}.`), fix: 'verschieben' });
       }

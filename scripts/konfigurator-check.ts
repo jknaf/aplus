@@ -34,6 +34,16 @@ for (const b of BAUSTEINE) {
   assert.equal(h.length, 0, `${b.id}: ${h.map((x) => x.text).join(' | ')}`);
 }
 
+// Mini-Ramp: zwei Coping Ramps gegenüber mit 3,50 m Flat brauchen keine 5 m Anlauf (Inhaber 14.12.2026, Machač)
+const mini = dekodieren('eyJmIjpbNTMuNzUsNDcuNSwwXSwidCI6W1siY29waW5nLXJhbXAtOTgiLC02MDMsLTI1MCwwXSxbImNvcGluZy1yYW1wLTk4IiwtNjAzLC0zNzUsMF0sWyJjb3BpbmctcmFtcC05OCIsLTYwMywtNTAwLDBdLFsidGFibGUtOTgiLC03NTAsLTUwMCwwXSxbInRhYmxlLTk4IiwtNzUwLC0zNzUsMF0sWyJ0YWJsZS05OCIsLTc1MCwtMjUwLDBdLFsidGFibGUtOTgiLDYzLC0yNTAsMF0sWyJ0YWJsZS05OCIsNjMsLTUwMCwwXSxbInRhYmxlLTk4Iiw2MywtMzc1LDBdLFsiY29waW5nLXJhbXAtOTgiLC04NCwtMzc1LDE4MDBdLFsiY29waW5nLXJhbXAtOTgiLC04NCwtMjUwLDE4MDBdLFsiY29waW5nLXJhbXAtOTgiLC04NCwtNTAwLDE4MDBdXX0', ctx)!;
+assert.equal(mini.teile.length, 12);
+assert.equal(pruefen(mini, ctx).filter((h) => h.id.startsWith('anlauf')).length, 0);
+// … aber ein Teil in der Flat stört weiter, und eine einzelne Rampe braucht ihre 5 m
+const block = { id: 'x', slug: 'table-98', x: -3.4, z: -3.75, rot: 0 };
+assert.ok(pruefen({ ...mini, teile: [...mini.teile, block] }, ctx).some((h) => h.id.startsWith('anlauf')));
+const allein = { flaeche: feld, teile: [{ id: 'r', slug: 'coping-ramp-98', x: 0, z: 0, rot: 0 }, { id: 's', slug: 'table-98', x: 2.5, z: 0, rot: 0 }, { id: 'u', slug: 'table-98', x: -2.5, z: 0, rot: 0 }] };
+assert.ok(pruefen(allein, ctx).some((h) => h.id.startsWith('anlauf')));
+
 // Geländer nur ab 125 cm (G02), Anlaufkeil vor freistehender Quarterramp 165 (A07), keiner in der Pipe
 const ab = (id: string) => abgeleitet({ flaeche: feld, teile: BAUSTEINE.find((b) => b.id === id)!.bauen(ctx)! }, ctx);
 assert.equal(ab('quarter-98').gelaender.length, 0);

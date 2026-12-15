@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/konfigurator-masse.mjs && tsc && vite build && node scripts/prerender.mjs",
+    "build": "node scripts/konfigurator-masse.mjs && tsc && vite build && node scripts/prerender.mjs && node scripts/indexnow.mjs",
     "build:no-prerender": "node scripts/konfigurator-masse.mjs && tsc && vite build",
     "check:konfigurator": "node scripts/konfigurator-check.ts"
   },

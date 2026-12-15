@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLang, useT } from '../../i18n';
+import { messen } from '../PrivacyBanner';
 
 // Betreiber-Code: im Browser gemerkt, Preise bei jedem Besuch frisch vom Server.
 // Kundencode: Preise nur im Speicher der Seite, nach dem Neuladen sind sie weg (der Code ist dann verbraucht).
@@ -56,7 +57,7 @@ export const usePreise = () => {
       const { ok, daten } = await abfragen({ code });
       if (!ok) return daten.fehler ? meldung(t, daten.fehler) : t('Freischaltung fehlgeschlagen.', 'Unlocking failed.', 'Le déblocage a échoué.');
       setKatalog(daten.katalog ?? null);
-      if (daten.art === 'betreiber') { setBetreiber(code); merken(code); }
+      if (daten.art === 'betreiber') { setBetreiber(code); merken(code); } else messen('preis_freigeschaltet', { art: String(daten.art ?? '') });
       return null;
     } catch {
       return t('Keine Verbindung. Bitte später erneut versuchen.', 'No connection. Please try again later.', 'Pas de connexion. Veuillez réessayer plus tard.');
@@ -123,7 +124,10 @@ export const useKonfiguratorFrei = () => {
       const { ok, daten } = await abfragen({ code, zweck: 'konfigurator' });
       if (!ok) return daten.fehler ? meldung(t, daten.fehler) : t('Freischaltung fehlgeschlagen.', 'Unlocking failed.', 'Le déblocage a échoué.');
       if (daten.art === 'betreiber') merken(code);
-      else try { localStorage.setItem(FREI_BIS, String(Date.now() + (daten.tage ?? 2) * 864e5)); } catch { /* dann nur bis zum Neuladen */ }
+      else {
+        messen('preis_freigeschaltet', { art: 'konfigurator' });
+        try { localStorage.setItem(FREI_BIS, String(Date.now() + (daten.tage ?? 2) * 864e5)); } catch { /* dann nur bis zum Neuladen */ }
+      }
       setFrei(true);
       return null;
     } catch {

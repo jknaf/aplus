@@ -43,6 +43,20 @@ const loadAnalytics = () => {
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
     document.head.appendChild(s);
+    // Jeder Klick auf einen Mail-Link an A+ ist eine Anfrage (Kontakt, Konfigurator, Code-Anfrage, Footer).
+    document.addEventListener('click', (e) => {
+        const a = (e.target as Element | null)?.closest?.('a[href^="mailto:post@aplusurbandesign.com"]') as HTMLAnchorElement | null;
+        if (!a) return;
+        const betreff = new URLSearchParams(a.href.split('?')[1] ?? '').get('subject') ?? '';
+        messen('anfrage_mail', { seite: location.pathname, betreff: betreff.slice(0, 100) });
+    }, true);
+};
+
+// Ereignis an Analytics und an den Tag Manager; ohne Zustimmung passiert nichts.
+export const messen = (name: string, werte: Record<string, string> = {}) => {
+    const w = window as any;
+    w.gtag?.('event', name, werte);
+    if (w.__aplusGtm) w.dataLayer.push({ event: name, ...werte });
 };
 
 // Google Tag Manager der Ads-Agentur: lädt nur, wenn der Besucher "Werbung" erlaubt hat.

@@ -10,6 +10,7 @@ import { ladeNetz, type Netz } from '../components/konfigurator/plan2d';
 import { PARK_SPEICHER, leeren, warteschlange } from '../components/konfigurator/merkliste';
 import { konfiguratorFrei, useKonfiguratorFrei } from '../components/katalog/usePreise';
 import CodeDialog, { useKonfiguratorCode } from '../components/katalog/CodeDialog';
+import { messen } from '../components/PrivacyBanner';
 import { gruppenName, teilName } from '../localized';
 import {
   BAUSTEINE, LEER, RASTER, gruppen, entgruppieren, eingraben, gruppeVerschieben, anbauMoeglich, drehenGruppe, geradeAnhaengen, kurveAnhaengen, kegelAnhaengen, gelaenderModus, gelaenderSetzen, type GelaenderModus, type Richtung, VORLAGEN, abgeleitet, allesBeheben, beheben, csv, dekodieren, einrasten,
@@ -228,8 +229,10 @@ const KonfiguratorPage: React.FC = () => {
     try { localStorage.setItem(PARK_SPEICHER, kodieren(park)); } catch { /* ohne Speicher bleibt der Park nur bis zum Neuladen */ }
   }, [park]);
 
+  const gestartet = useRef(false);   // zählt die erste eigene Änderung je Seitenaufruf
   const aendern = useCallback((neu: Park, vorher?: Park) => {
     if (gesperrt()) return;
+    if (!gestartet.current) { gestartet.current = true; messen('konfigurator_start'); }
     setVerlauf((v) => ({ zurueck: [...v.zurueck.slice(-49), vorher ?? park!], vor: [] }));
     setPark(ctx && (vorher ?? park) ? eingraben((vorher ?? park)!, neu, ctx) : neu);
   }, [park, gesperrt, ctx]);

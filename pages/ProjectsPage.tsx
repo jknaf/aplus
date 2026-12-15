@@ -5,6 +5,7 @@ import { useKategorie, useProjects } from '../localized';
 import { ProjectCategory } from '../types';
 import Bild from '../components/Bild';
 import Plankopf from '../components/Plankopf';
+import ReferenzKarte from '../components/ReferenzKarte';
 import { FACHMEDIEN, PRESSE_BERICHTE } from './PressePage';
 
 const CATEGORIES: ProjectCategory[] = ['Skatepark', 'Pumptrack', 'Hockey-Bande', 'Grillstelle', 'Umkleidekabine'];
@@ -71,6 +72,8 @@ const ProjectsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <ReferenzKarte />
 
       {/* 2. FILTER CONTROL PANEL - Transparent with Blur */}
       <div className="sticky top-20 z-40 mb-16 backdrop-blur-xl border-y border-brand-dark/10 bg-white/80">

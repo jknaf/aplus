@@ -4,9 +4,9 @@ import 'leaflet/dist/leaflet.css';
 import { useT } from '../i18n';
 import Plankopf from './Plankopf';
 
-// Alle gelieferten Anlagen aus den Lieferscheinen seit 2004: [Ort, Art, Jahre, Breite, Länge].
+// Alle Anlagen aus der Referenzliste 2026 (Referenzlisten seit 1999 und Lieferscheine): [Ort, Art, Jahre, Breite, Länge, Land].
 // Lage = Gemeinde nach dem Gemeindeverzeichnis des BKG, Ausland und Ortsteile von Hand.
-type Anlage = [string, string, string, number, number];
+type Anlage = [string, string, string, number, number, string];
 
 const ARTEN: { art: string; farbe: string; name: [string, string, string] }[] = [
   { art: 'Skatepark', farbe: '#6B8F4A', name: ['Skateparks', 'Skateparks', 'Skateparks'] },
@@ -38,7 +38,7 @@ const ReferenzKarte: React.FC = () => {
     let aus = false;
     Promise.all([import('leaflet'), fetch('/referenzen/anlagen.json').then((r) => r.json())]).then(([L, daten]: [typeof Leaflet, Anlage[]]) => {
       if (aus || !feld.current) return;
-      const m = L.map(feld.current, { scrollWheelZoom: false, attributionControl: true }).setView([50.3, 10.2], 6);
+      const m = L.map(feld.current, { scrollWheelZoom: false, attributionControl: true }).setView([49.5, 9], 5);
       L.tileLayer('https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_grau/default/WEBMERCATOR/{z}/{y}/{x}.png', {
         maxZoom: 16,
         attribution: '© BKG (2026) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>',
@@ -69,7 +69,7 @@ const ReferenzKarte: React.FC = () => {
 
   const zahl = (art: string) => anlagen.filter((a) => a[1] === art).length;
   const umschalten = (art: string) => setAn((s) => { const n = new Set(s); n.has(art) ? n.delete(art) : n.add(art); return n; });
-  const laender = 8;
+  const laender = new Set(anlagen.map((a) => a[5])).size;
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -86,7 +86,7 @@ const ReferenzKarte: React.FC = () => {
           </div>
         ))}
         <div>
-          <div className="font-heading font-extrabold text-4xl text-brand-dark">{laender}</div>
+          <div className="font-heading font-extrabold text-4xl text-brand-dark">{anlagen.length ? laender : '–'}</div>
           <div className="text-sm text-brand-dark/70">{t('Länder', 'Countries', 'Pays')}</div>
         </div>
       </div>

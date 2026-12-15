@@ -39,6 +39,9 @@ const zugang = async (key: { client_email: string; private_key: string }) => {
   return d.access_token as string;
 };
 
+// Eigene Ereignisse der Webseite, gesendet von messen() in components/PrivacyBanner.tsx
+const EREIGNISSE = ['konfigurator_start', 'preis_freigeschaltet', 'anfrage_mail'];
+
 const tag = (vor: number) => new Date(Date.now() - vor * 86400000).toISOString().slice(0, 10);
 
 const ga = async (token: string, tage: number) => {
@@ -48,12 +51,22 @@ const ga = async (token: string, tage: number) => {
   const zeitraum = [{ startDate: `${tage}daysAgo`, endDate: 'today' }, { startDate: `${2 * tage}daysAgo`, endDate: `${tage + 1}daysAgo` }];
   const jetzt = [zeitraum[0]];
   type R = { dimensionValues: { value: string }[]; metricValues: { value: string }[] };
-  const [summe, quellen, einstieg] = await Promise.all([
+  const nurAnfragen = { filter: { fieldName: 'eventName', stringFilter: { value: 'anfrage_mail' } } };
+  const [summe, quellen, einstieg, ereignisse, ads, adsAnfragen] = await Promise.all([
     post({ dateRanges: zeitraum, metrics: [{ name: 'activeUsers' }, { name: 'sessions' }, { name: 'averageSessionDuration' }] }),
     post({ dateRanges: jetzt, dimensions: [{ name: 'sessionSourceMedium' }], metrics: [{ name: 'activeUsers' }], orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }], limit: 10 }),
     post({ dateRanges: jetzt, dimensions: [{ name: 'landingPage' }], metrics: [{ name: 'sessions' }, { name: 'bounceRate' }], orderBys: [{ metric: { metricName: 'sessions' }, desc: true }], limit: 10 }),
+    post({ dateRanges: jetzt, dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }],
+      dimensionFilter: { filter: { fieldName: 'eventName', inListFilter: { values: EREIGNISSE } } } }),
+    // Ads-Zahlen kommen über die Verknüpfung Ads mit Analytics; ohne sie bleiben die Zeilen leer
+    post({ dateRanges: jetzt, dimensions: [{ name: 'sessionGoogleAdsCampaignName' }], metrics: [{ name: 'advertiserAdImpressions' }, { name: 'advertiserAdClicks' }, { name: 'advertiserAdCost' }] }),
+    post({ dateRanges: jetzt, dimensions: [{ name: 'sessionGoogleAdsCampaignName' }], metrics: [{ name: 'eventCount' }], dimensionFilter: nurAnfragen }),
   ]);
   if (summe.error) throw new Error(summe.error.message);
+  const zaehler = Object.fromEntries(EREIGNISSE.map((e) => [e, Number((ereignisse.rows ?? []).find((r: R) => r.dimensionValues[0].value === e)?.metricValues[0].value ?? 0)]));
+  const anfragenJe = new Map<string, number>((adsAnfragen.rows ?? []).map((r: R) => [r.dimensionValues[0].value, Number(r.metricValues[0].value)]));
+  const kampagnen = (ads.rows ?? []).map((r: R) => ({ name: r.dimensionValues[0].value, gezeigt: Number(r.metricValues[0].value), klicks: Number(r.metricValues[1].value), kosten: Number(r.metricValues[2].value), anfragen: anfragenJe.get(r.dimensionValues[0].value) ?? 0 }))
+    .filter((k: { gezeigt: number; klicks: number }) => k.gezeigt || k.klicks);
   // Mit zwei Zeiträumen liefert GA je Zeitraum eine Zeile (dateRange_0 = jetzt, dateRange_1 = vorher)
   const werte = (i: number) => summe.rows?.find((r: R) => r.dimensionValues?.[0]?.value === `date_range_${i}`)?.metricValues?.map((m: { value: string }) => Number(m.value)) ?? [0, 0, 0];
   const w = werte(0);
@@ -63,6 +76,8 @@ const ga = async (token: string, tage: number) => {
     vorher: { besucher: v[0], sitzungen: v[1], verweildauer: Math.round(v[2]) },
     quellen: (quellen.rows ?? []).map((r: R) => ({ quelle: r.dimensionValues[0].value, besucher: Number(r.metricValues[0].value) })),
     einstieg: (einstieg.rows ?? []).map((r: R) => ({ seite: r.dimensionValues[0].value, sitzungen: Number(r.metricValues[0].value), absprung: Number(r.metricValues[1].value) })),
+    ereignisse: zaehler,
+    ads: ads.error ? { fehler: String(ads.error.message) } : kampagnen.length ? { kampagnen } : null,
   };
 };
 

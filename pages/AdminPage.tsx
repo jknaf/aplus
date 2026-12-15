@@ -24,7 +24,9 @@ type Zeile = { name: string; klicks: number; impressionen: number; ctr: number; 
 type Kern = { name: string; anfragen: number; klicks: number; impressionen: number; position: number; positionDe?: number };
 type Suchbegriff = Zeile & { vorher: number };
 type GaWerte = { besucher: number; sitzungen: number; verweildauer: number };
-type GaDaten = GaWerte & { vorher: GaWerte; quellen: { quelle: string; besucher: number }[]; einstieg: { seite: string; sitzungen: number; absprung: number }[] };
+type GaDaten = GaWerte & { vorher: GaWerte; quellen: { quelle: string; besucher: number }[]; einstieg: { seite: string; sitzungen: number; absprung: number }[];
+  ereignisse?: Record<string, number>; ads?: { kampagnen: Kampagne[] } | { fehler: string } | null };
+type Kampagne = { name: string; gezeigt: number; klicks: number; kosten: number; anfragen: number };
 type GscDaten = Zeile & { vorher: Zeile; suchbegriffe?: Suchbegriff[]; begriffe: Zeile[]; chancen: Zeile[]; kern: Kern[]; seiten: Zeile[]; ohneKlick: Zeile[] };
 type Probe = { stand: string; liste: { begriff: string; platz: number | null; davor: string[] }[] };
 // Preis-Links: der Katalog MIT Preisen, nur für Kunden, die A+ ihn schickt. Die Website selbst zeigt ihn ohne Preise.
@@ -69,6 +71,7 @@ export type AnalyseDaten = { ga: GaDaten | { fehler: string }; gsc: GscDaten | {
 const FEST: Probe = { stand: STICHPROBE_STAND, liste: STICHPROBE };
 
 const zahl = (n: number) => Math.round(n).toLocaleString('de-DE');
+const euro = (n: number) => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 const prozent = (n: number) => `${(n * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
 const platz = (n: number) => n ? `Platz ${Math.round(n)}` : '–';
 const seite = (n: number) => !n ? '–' : n <= 10 ? 'Seite 1' : n <= 20 ? 'Seite 2' : n <= 30 ? 'Seite 3' : 'weiter hinten';
@@ -165,6 +168,10 @@ type Bereich = { id: 'ga' | 'gsc' | 'ads'; titel: string; was: string; zahlen: K
 const bereiche = (d: AnalyseDaten | null): Bereich[] => {
   const ga = d && !('fehler' in d.ga) ? d.ga : null;
   const gsc = d && !('fehler' in d.gsc) ? d.gsc : null;
+  const ev = ga?.ereignisse;
+  const ads = ga?.ads && 'kampagnen' in ga.ads ? ga.ads.kampagnen : null;
+  const summe = (f: (k: Kampagne) => number) => ads ? ads.reduce((n, k) => n + f(k), 0) : 0;
+  const [gezeigt, klicks, kosten, anfragen] = [summe((k) => k.gezeigt), summe((k) => k.klicks), summe((k) => k.kosten), summe((k) => k.anfragen)];
   return [
     { id: 'gsc', titel: 'Google-Suche', was: 'Wie gut wird A+ bei Google gefunden? Platz 1 steht ganz oben, ab Platz 11 ist man auf Seite 2, und dort klickt kaum noch jemand. Die letzten 2–3 Tage fehlen noch.',
       fehler: d && 'fehler' in d.gsc ? d.gsc.fehler : undefined,
@@ -191,26 +198,28 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
         { name: 'Besucher', frage: 'Wie viele verschiedene Personen waren da?', wert: ga ? zahl(ga.besucher) : undefined, trend: ga ? trend(ga.besucher, ga.vorher.besucher) : undefined },
         { name: 'Besuche', frage: 'Wie oft wurde die Seite insgesamt besucht?', wert: ga ? zahl(ga.sitzungen) : undefined, trend: ga ? trend(ga.sitzungen, ga.vorher.sitzungen) : undefined },
         { name: 'Verweildauer', frage: 'Wie lange bleibt ein Besuch im Schnitt?', wert: ga ? dauer(ga.verweildauer) : undefined, trend: ga ? trend(ga.verweildauer, ga.vorher.verweildauer) : undefined },
-        { name: 'Konfigurator gestartet', frage: 'Wie viele planen selbst? (wird noch nicht gemessen)' },
-        { name: 'Preise freigeschaltet', frage: 'Wie oft wurde ein Preis-Code eingelöst? (wird noch nicht gemessen)' },
-        { name: 'Anfragen per Mail', frage: 'Wie oft wurde „Anfrage senden“ geklickt? (wird noch nicht gemessen)' },
+        { name: 'Konfigurator gestartet', frage: 'Wie oft hat jemand im Konfigurator selbst etwas geändert? Gemessen seit 15.12.2026.', wert: ev ? zahl(ev.konfigurator_start ?? 0) : undefined },
+        { name: 'Codes eingelöst', frage: 'Wie oft wurde ein Code für Preise oder den Konfigurator eingelöst? Gemessen seit 15.12.2026.', wert: ev ? zahl(ev.preis_freigeschaltet ?? 0) : undefined },
+        { name: 'Anfragen per Mail', frage: 'Wie oft wurde ein Mail-Link an A+ geklickt? Gemessen seit 15.12.2026.', wert: ev ? zahl(ev.anfrage_mail ?? 0) : undefined },
       ],
       tabellen: [
         { titel: 'Woher die Besucher kommen', spalten: ['Herkunft', 'Besucher'], zeilen: ga?.quellen.map((q) => [quelle(q.quelle), zahl(q.besucher)]) },
         { titel: 'Wo die Besucher einsteigen', hinweis: 'Die erste Seite eines Besuchs. „Gleich wieder weg“ heißt: nach dieser einen Seite gegangen. Ist der Wert hoch, überzeugt die Seite nicht.',
           spalten: ['Seite', 'Besuche', 'Gleich wieder weg'], zeilen: ga?.einstieg.map((e) => [e.seite || '/', zahl(e.sitzungen), prozent(e.absprung)]) },
       ] },
-    { id: 'ads', titel: 'Google Ads', was: 'Was bringt die bezahlte Werbung: was kostet sie, und was kommt dabei heraus?',
+    { id: 'ads', titel: 'Google Ads', was: 'Was bringt die bezahlte Werbung: was kostet sie, und was kommt dabei heraus? Anfragen zählen nur, wenn der Besucher im Cookie-Hinweis Statistik erlaubt hat.',
+      fehler: ga?.ads && 'fehler' in ga.ads ? ga.ads.fehler : undefined,
       zahlen: [
-        { name: 'Anzeigen gezeigt', frage: 'Wie oft wurden die Anzeigen angezeigt?' },
-        { name: 'Klicks', frage: 'Wie oft wurde darauf geklickt?' },
-        { name: 'Klickrate', frage: 'Welcher Anteil klickt?' },
-        { name: 'Kosten', frage: 'Was wurde im Zeitraum ausgegeben?' },
-        { name: 'Conversions', frage: 'Wie viele Anfragen kamen über Anzeigen?' },
-        { name: 'Kosten je Anfrage', frage: 'Was kostet eine Anfrage?' },
+        { name: 'Anzeigen gezeigt', frage: 'Wie oft wurden die Anzeigen angezeigt?', wert: ads ? zahl(gezeigt) : undefined },
+        { name: 'Klicks', frage: 'Wie oft wurde darauf geklickt?', wert: ads ? zahl(klicks) : undefined },
+        { name: 'Klickrate', frage: 'Von 100, die eine Anzeige sehen, klicken so viele.', wert: ads && gezeigt ? prozent(klicks / gezeigt) : undefined },
+        { name: 'Kosten', frage: 'Was wurde im Zeitraum ausgegeben?', wert: ads ? euro(kosten) : undefined },
+        { name: 'Anfragen', frage: 'Wie viele Mail-Anfragen kamen von Besuchern über Anzeigen?', wert: ads ? zahl(anfragen) : undefined },
+        { name: 'Kosten je Anfrage', frage: 'Was kostet eine Anfrage?', wert: ads && anfragen ? euro(kosten / anfragen) : undefined },
       ],
-      tabellen: [{ titel: 'Kampagnen und Suchbegriffe', spalten: ['Kampagne / Suchbegriff', 'Klicks', 'Kosten', 'Anfragen'] }],
-      braucht: ['Google-Ads-Kundennummer', 'Ads-Konto mit Google Analytics verknüpft (Property 564281734)', 'Conversion-Ziel „Anfrage“ in Ads (Tag Manager GTM-K85ZS6XF ist eingebaut)'] },
+      tabellen: [{ titel: 'Kampagnen', spalten: ['Kampagne', 'Gezeigt', 'Klicks', 'Kosten', 'Anfragen'],
+        zeilen: ads?.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), zahl(k.anfragen)]) }],
+      braucht: ads ? undefined : ['Ads-Konto 286-402-3586 mit Google Analytics verknüpft (Property 564281734)', 'Conversion „Anfrage“ in Ads, im Tag Manager GTM-K85ZS6XF auf das Ereignis anfrage_mail oder den Klick auf den Mail-Link gelegt'] },
   ];
 };
 const ZEITRAEUME = [7, 30, 90];

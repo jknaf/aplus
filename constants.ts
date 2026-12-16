@@ -317,7 +317,7 @@ export const PRODUCTS: Product[] = [
     tuvCertified: true,
     usp: 'Das A+ Original: TÜV-zertifizierte Steilkurven, Wellen und Rampen aus Beton für Pumptracks. Sie werden aufgestellt, einbetoniert oder einasphaltiert und eignen sich für Bikes, Scooter, Inliner und Skateboards.',
     material: 'Bewehrter Beton',
-    details: 'Rund 5–8 dB(A) leiser als Holz, Metall oder Kunststoff'
+    details: 'Massive Fertigteile: gleichmäßiges Rollgeräusch ohne Pegelspitzen'
   },
   {
     id: 'ueberdachung',

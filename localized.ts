@@ -91,14 +91,14 @@ const PRODUKT: Record<string, { en: Partial<Product>; fr: Partial<Product> }> = 
       altText: 'Concrete pump track made of modular precast units, built by pump track manufacturer A+ Urban Design.',
       usp: 'The A+ original: TÜV-certified berms, rollers and ramps in concrete for pump tracks. They can be free-standing, set in concrete or set in asphalt, and suit bikes, scooters, inline skates and skateboards.',
       material: 'Reinforced concrete',
-      details: 'Around 5–8 dB(A) quieter than timber, metal or plastic',
+      details: 'Solid precast elements: an even rolling sound without noise peaks',
     },
     fr: {
       title: 'Pumptracks en béton',
       altText: 'Pumptrack en béton composé de modules préfabriqués, réalisé par le fabricant de pumptracks A+ Urban Design.',
       usp: "L'original A+ : des virages relevés, des bosses et des rampes en béton certifiés TÜV pour pumptracks. Les éléments sont posés, scellés ou noyés dans l'enrobé, et conviennent aux vélos, trottinettes, rollers et skateboards.",
       material: 'Béton armé',
-      details: 'Environ 5 à 8 dB(A) de moins que le bois, le métal ou le plastique',
+      details: 'Éléments préfabriqués massifs : un bruit de roulement régulier, sans pics sonores',
     },
   },
   ueberdachung: {

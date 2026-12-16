@@ -119,7 +119,7 @@ const ProductSkateAnlagenPage: React.FC = () => {
                 { wert: "TÜV / GS", label: t("Zertifizierung", "Certification", "Certification") },
                 { wert: t("Fundamentfrei", "Foundation-free", "Sans fondation"), label: t("Montage", "Installation", "Montage") },
                 { wert: t("Erweiterbar / versetzbar", "Extendable / relocatable", "Extensible / déplaçable"), label: t("Modularität", "Modularity", "Modularité") },
-                { wert: t("ca. 5–8 dB(A) leiser als Holz", "approx. 5–8 dB(A) quieter than timber", "environ 5 à 8 dB(A) de moins que le bois"), label: t("Lärmschutz", "Noise reduction", "Réduction du bruit") },
+                { wert: t("Rollgeräusch bis 14 dB(A) leiser als Holz", "Rolling noise up to 14 dB(A) lower than timber", "Bruit de roulement jusqu'à 14 dB(A) de moins que le bois"), label: t("Lärmschutz", "Noise reduction", "Réduction du bruit") },
             ]}
        />
 
@@ -318,7 +318,7 @@ const ProductSkateAnlagenPage: React.FC = () => {
                     <TechSpecCard title="Coping" value={t("Verzinkt + Alu-Kappen", "Galvanised + aluminium caps", "Galvanisé + capuchons en aluminium")} icon="commit" />
                     <TechSpecCard title={t("Montage", "Installation", "Montage")} value={t("Fundamentfrei", "Foundation-free", "Sans fondation")} icon="layers" />
                     <TechSpecCard title={t("Oberfläche", "Surface", "Surface")} value={t("Offenporig / rutschfest", "Open-pored / non-slip", "À pores ouverts / antidérapante")} icon="texture" />
-                    <TechSpecCard title={t("Lärm", "Noise", "Bruit")} value={t("ca. 5–8 dB(A) leiser als Holz", "approx. 5–8 dB(A) quieter than timber", "environ 5 à 8 dB(A) de moins que le bois")} icon="volume_off" />
+                    <TechSpecCard title={t("Lärm", "Noise", "Bruit")} value={t("Rollgeräusch bis 14 dB(A) leiser als Holz", "Rolling noise up to 14 dB(A) lower than timber", "Bruit de roulement jusqu'à 14 dB(A) de moins que le bois")} icon="volume_off" />
                     <TechSpecCard title={t("Modularität", "Modularity", "Modularité")} value={t("Erweiterbar / versetzbar", "Extendable / relocatable", "Extensible / déplaçable")} icon="extension" />
                     <TechSpecCard title={t("Einsatzgebiet", "Where it is used", "Zone d'utilisation")} value={t("0 bis über 1.000 m ü. NN", "0 to over 1,000 m above sea level", "De 0 à plus de 1 000 m d'altitude")} icon="landscape" />
                 </dl>

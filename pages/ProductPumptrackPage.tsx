@@ -97,6 +97,9 @@ const ProductPumptrackPage: React.FC = () => {
                         <p className="text-lg text-brand-dark/75 leading-relaxed mb-6">
                             {t("Im Gegensatz zu Asphaltpisten behalten unsere Betonelemente dauerhaft ihre Form. Für den Aufbau gibt es drei Varianten. Die Elemente können auch angeböscht werden.", "Unlike asphalt tracks, our concrete elements keep their shape permanently. The track can be built in three ways. The elements can also be banked up with soil.", "Contrairement aux pistes en asphalte, nos éléments en béton conservent leur forme durablement. Il existe trois variantes de montage. Les éléments peuvent aussi être talutés.")}
                         </p>
+                        <p className="text-lg text-brand-dark/75 leading-relaxed mb-6">
+                            {t("Wenig versiegelte Fläche: Die Elemente stehen ohne Fundament auf befestigtem Boden. Asphalt braucht es nur auf der Fahrstrecke zwischen den Elementen, die Seiten werden angeböscht und bleiben Rasen. Bei einem Pumptrack mit neun Elementen sind das rund 13 statt 55 m² Asphalt. Und weil sich die Elemente wieder abheben lassen, kann die Fläche später zurückgebaut und begrünt werden.", "Little sealed ground: the elements stand on firm ground without foundations. Asphalt is only needed on the riding line between the elements; the sides are banked up and stay grass. For a pump track with nine elements that means about 13 instead of 55 m² of asphalt. And because the elements can be lifted out again, the site can later be restored to green space.", "Peu de surface imperméabilisée : les éléments reposent sans fondation sur un sol stabilisé. L'enrobé n'est nécessaire que sur la piste entre les éléments ; les côtés sont talutés et restent en herbe. Pour un pumptrack de neuf éléments, cela représente environ 13 m² d'enrobé au lieu de 55. Et comme les éléments peuvent être retirés, le terrain peut plus tard être remis en espace vert.")}
+                        </p>
                         <div className={`${BOX_A} mb-12`}>
                             <p className={`${BOX_A_TITEL} text-brand-dark`}>{t("Lieferung & Montage aus einer Hand", "Delivery & installation from a single source", "Livraison et montage par un seul interlocuteur")}</p>
                             <p className={BOX_A_TEXT}>
@@ -173,6 +176,7 @@ const ProductPumptrackPage: React.FC = () => {
                     <TechSpecCard title={t("Aufbau", "Set-up", "Montage")} value={t("3 Varianten", "3 options", "3 variantes")} icon="view_module" />
                     <TechSpecCard title={t("Witterung", "Weather", "Intempéries")} value={t("Ganzjährig", "All year round", "Toute l'année")} icon="wb_sunny" />
                     <TechSpecCard title={t("Erweiterbar", "Extendable", "Extensible")} value={t("Symmetrisch / Parallel", "Symmetrical / Parallel", "Symétrique / Parallèle")} icon="add_circle" />
+                    <TechSpecCard title={t("Versiegelung", "Sealed surface", "Imperméabilisation")} value={t("Nur die Fahrspur", "Riding line only", "Piste uniquement")} icon="grass" />
                     <TechSpecCard
                         title={t("Zertifikat", "Certificate", "Certificat")}
                         value="TÜV / GS"

@@ -170,6 +170,10 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
   const gsc = d && !('fehler' in d.gsc) ? d.gsc : null;
   const ev = ga?.ereignisse;
   const ads = ga?.ads && 'kampagnen' in ga.ads ? ga.ads.kampagnen : null;
+  // Statt Googles Gesamtschnitt (zählt auch belanglose Suchen): wie viele der wichtigen Suchen in Deutschland auf Seite 1 stehen
+  const wichtig = gsc?.suchbegriffe ?? [];
+  const seite1 = (p: number) => p > 0 && Math.round(p) <= 10;
+  const [vorn, vornVorher] = [wichtig.filter((b) => seite1(b.position)).length, wichtig.filter((b) => seite1(b.vorher)).length];
   const summe = (f: (k: Kampagne) => number) => ads ? ads.reduce((n, k) => n + f(k), 0) : 0;
   const [gezeigt, klicks, kosten, anfragen] = [summe((k) => k.gezeigt), summe((k) => k.klicks), summe((k) => k.kosten), summe((k) => k.anfragen)];
   return [
@@ -178,7 +182,8 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
       zahlen: [
         { name: 'Besuche aus Google', frage: 'Wie oft hat jemand in der Google-Suche auf A+ geklickt?', wert: gsc ? zahl(gsc.klicks) : undefined, trend: gsc ? trend(gsc.klicks, gsc.vorher.klicks) : undefined },
         { name: 'Bei Google gezeigt', frage: 'Wie oft stand A+ in den Suchergebnissen?', wert: gsc ? zahl(gsc.impressionen) : undefined, trend: gsc ? trend(gsc.impressionen, gsc.vorher.impressionen) : undefined },
-        { name: 'Platz im Schnitt', frage: 'Wo steht A+ im Schnitt in der Trefferliste?', wert: gsc ? platz(gsc.position) : undefined, trend: gsc ? trend(gsc.position, gsc.vorher.position, true) : undefined },
+        { name: 'Wichtige Suchen auf Seite 1', frage: 'Bei wie vielen der wichtigsten Suchbegriffe steht A+ in Deutschland auf Seite 1? Die Begriffe stehen unten in „Wo A+ bei Google steht“.',
+          wert: wichtig.length ? `${vorn} von ${wichtig.length}` : undefined, trend: wichtig.length ? trend(vorn, vornVorher) : undefined },
         { name: 'Wer klickt', frage: 'Von 100, die A+ in der Suche sehen, klicken so viele.', wert: gsc ? prozent(gsc.ctr) : undefined },
       ],
       tabellen: [

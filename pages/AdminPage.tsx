@@ -18,7 +18,7 @@ const feld = 'w-full px-4 py-3 rounded-lg border border-brand-dark/15 bg-white f
 const knopf = 'px-6 py-3 rounded-lg bg-brand-orange text-white font-bold uppercase tracking-wider text-sm hover:bg-brand-dark transition-colors disabled:opacity-50';
 
 // Analyse: Google Analytics und Search Console kommen über /api/analyse (Dienstkonto „GSC Audit“, nur lesend);
-// Google Ads ist vorbereitet, noch nicht angebunden. Der Server gibt die Zugangsdaten nie an den Browser.
+// Google Ads kommt über die Verknüpfung des Ads-Kontos mit Analytics. Der Server gibt die Zugangsdaten nie an den Browser.
 // Für A+, nicht für Web-Experten: Alltagssprache, und zu jeder Tabelle ein Satz, was man damit tut.
 type Zeile = { name: string; klicks: number; impressionen: number; ctr: number; position: number };
 type Kern = { name: string; anfragen: number; klicks: number; impressionen: number; position: number; positionDe?: number };
@@ -219,11 +219,12 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
         { name: 'Klicks', frage: 'Wie oft wurde darauf geklickt?', wert: ads ? zahl(klicks) : undefined },
         { name: 'Klickrate', frage: 'Von 100, die eine Anzeige sehen, klicken so viele.', wert: ads && gezeigt ? prozent(klicks / gezeigt) : undefined },
         { name: 'Kosten', frage: 'Was wurde im Zeitraum ausgegeben?', wert: ads ? euro(kosten) : undefined },
+        { name: 'Kosten je Klick', frage: 'Was berechnet Google im Schnitt für einen Klick auf eine Anzeige?', wert: ads && klicks ? euro(kosten / klicks) : undefined },
         { name: 'Anfragen', frage: 'Wie viele Mail-Anfragen kamen von Besuchern über Anzeigen?', wert: ads ? zahl(anfragen) : undefined },
         { name: 'Kosten je Anfrage', frage: 'Was kostet eine Anfrage?', wert: ads && anfragen ? euro(kosten / anfragen) : undefined },
       ],
-      tabellen: [{ titel: 'Kampagnen', spalten: ['Kampagne', 'Gezeigt', 'Klicks', 'Kosten', 'Anfragen'],
-        zeilen: ads?.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), zahl(k.anfragen)]) }],
+      tabellen: [{ titel: 'Kampagnen', spalten: ['Kampagne', 'Gezeigt', 'Klicks', 'Kosten', 'Je Klick', 'Anfragen'],
+        zeilen: ads?.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), k.klicks ? euro(k.kosten / k.klicks) : '–', zahl(k.anfragen)]) }],
       braucht: ads ? undefined : ['Ads-Konto 286-402-3586 mit Google Analytics verknüpft (Property 564281734)', 'Conversion „Anfrage“ in Ads, im Tag Manager GTM-K85ZS6XF auf das Ereignis anfrage_mail oder den Klick auf den Mail-Link gelegt'] },
   ];
 };

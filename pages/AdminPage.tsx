@@ -18,7 +18,7 @@ const feld = 'w-full px-4 py-3 rounded-lg border border-brand-dark/15 bg-white f
 const knopf = 'px-6 py-3 rounded-lg bg-brand-orange text-white font-bold uppercase tracking-wider text-sm hover:bg-brand-dark transition-colors disabled:opacity-50';
 
 // Analyse: Google Analytics und Search Console kommen über /api/analyse (Dienstkonto „GSC Audit“, nur lesend);
-// Google Ads ist vorbereitet, noch nicht angebunden. Der Server gibt die Zugangsdaten nie an den Browser.
+// Google Ads kommt über die Verknüpfung mit Analytics; Besuche über Anzeigen zählt /api/werbeklick ohne Cookies. Der Server gibt die Zugangsdaten nie an den Browser.
 // Für A+, nicht für Web-Experten: Alltagssprache, und zu jeder Tabelle ein Satz, was man damit tut.
 type Zeile = { name: string; klicks: number; impressionen: number; ctr: number; position: number };
 type Kern = { name: string; anfragen: number; klicks: number; impressionen: number; position: number; positionDe?: number };
@@ -67,7 +67,7 @@ const PreisLinks: React.FC<{ laden: (sperren?: boolean) => Promise<{ schluessel?
   );
 };
 
-export type AnalyseDaten = { ga: GaDaten | { fehler: string }; gsc: GscDaten | { fehler: string }; plaetze?: Probe | null };
+export type AnalyseDaten = { ga: GaDaten | { fehler: string }; gsc: GscDaten | { fehler: string }; plaetze?: Probe | null; tage?: number; werbeklicks?: { besuche: number; seit: string | null } | null };
 const FEST: Probe = { stand: STICHPROBE_STAND, liste: STICHPROBE };
 
 const zahl = (n: number) => Math.round(n).toLocaleString('de-DE');
@@ -175,6 +175,9 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
   const seite1 = (p: number) => p > 0 && Math.round(p) <= 10;
   const [vorn, vornVorher] = [wichtig.filter((b) => seite1(b.position)).length, wichtig.filter((b) => seite1(b.vorher)).length];
   const summe = (f: (k: Kampagne) => number) => ads ? ads.reduce((n, k) => n + f(k), 0) : 0;
+  // Eigene Zählung der Besuche über Anzeigen; Kosten je Besuch nur, wenn sie den ganzen Zeitraum abdeckt
+  const wk = d?.werbeklicks ?? null;
+  const voll = !!wk?.seit && wk.seit <= new Date(Date.now() - (d?.tage ?? 30) * 86400000).toISOString().slice(0, 10);
   const [gezeigt, klicks, kosten, anfragen] = [summe((k) => k.gezeigt), summe((k) => k.klicks), summe((k) => k.kosten), summe((k) => k.anfragen)];
   return [
     { id: 'gsc', titel: 'Google-Suche', was: 'Wie gut wird A+ bei Google gefunden? Platz 1 steht ganz oben, ab Platz 11 ist man auf Seite 2, und dort klickt kaum noch jemand. Die letzten 2–3 Tage fehlen noch.',
@@ -212,18 +215,22 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
         { titel: 'Wo die Besucher einsteigen', hinweis: 'Die erste Seite eines Besuchs. „Gleich wieder weg“ heißt: nach dieser einen Seite gegangen. Ist der Wert hoch, überzeugt die Seite nicht.',
           spalten: ['Seite', 'Besuche', 'Gleich wieder weg'], zeilen: ga?.einstieg.map((e) => [e.seite || '/', zahl(e.sitzungen), prozent(e.absprung)]) },
       ] },
-    { id: 'ads', titel: 'Google Ads', was: 'Was bringt die bezahlte Werbung: was kostet sie, und was kommt dabei heraus? Anfragen zählen nur, wenn der Besucher im Cookie-Hinweis Statistik erlaubt hat.',
+    { id: 'ads', titel: 'Google Ads', was: 'Was bringt die bezahlte Werbung: was kostet sie, und was kommt dabei heraus? Klicks und Kosten zählt Google. Besuche über Anzeigen zählt die Webseite selbst, ohne Cookies. Anfragen zählen nur, wenn der Besucher im Cookie-Hinweis Statistik erlaubt hat.',
       fehler: ga?.ads && 'fehler' in ga.ads ? ga.ads.fehler : undefined,
       zahlen: [
         { name: 'Anzeigen gezeigt', frage: 'Wie oft wurden die Anzeigen angezeigt?', wert: ads ? zahl(gezeigt) : undefined },
         { name: 'Klicks', frage: 'Wie oft wurde darauf geklickt?', wert: ads ? zahl(klicks) : undefined },
         { name: 'Klickrate', frage: 'Von 100, die eine Anzeige sehen, klicken so viele.', wert: ads && gezeigt ? prozent(klicks / gezeigt) : undefined },
+        { name: 'Besuche über Anzeigen', frage: `Wie viele Klicks kamen auf der Webseite an? Gezählt ohne Cookies, also auch, wer im Cookie-Hinweis ablehnt.${wk?.seit ? ` Gemessen seit ${datum(wk.seit)}.` : ''}`, wert: wk ? zahl(wk.besuche) : undefined },
         { name: 'Kosten', frage: 'Was wurde im Zeitraum ausgegeben?', wert: ads ? euro(kosten) : undefined },
+        { name: 'Kosten je Besuch', frage: voll ? 'Was kostet ein Besuch auf der Webseite, der über eine Anzeige kam?' : 'Was kostet ein Besuch auf der Webseite, der über eine Anzeige kam? Erscheint, sobald der ganze Zeitraum gezählt ist.',
+          wert: ads && voll && wk?.besuche ? euro(kosten / wk.besuche) : undefined },
+        { name: 'Kosten je Klick', frage: 'Was berechnet Google im Schnitt für einen Klick?', wert: ads && klicks ? euro(kosten / klicks) : undefined },
         { name: 'Anfragen', frage: 'Wie viele Mail-Anfragen kamen von Besuchern über Anzeigen?', wert: ads ? zahl(anfragen) : undefined },
         { name: 'Kosten je Anfrage', frage: 'Was kostet eine Anfrage?', wert: ads && anfragen ? euro(kosten / anfragen) : undefined },
       ],
-      tabellen: [{ titel: 'Kampagnen', spalten: ['Kampagne', 'Gezeigt', 'Klicks', 'Kosten', 'Anfragen'],
-        zeilen: ads?.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), zahl(k.anfragen)]) }],
+      tabellen: [{ titel: 'Kampagnen', spalten: ['Kampagne', 'Gezeigt', 'Klicks', 'Kosten', 'Je Klick', 'Anfragen'],
+        zeilen: ads?.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), k.klicks ? euro(k.kosten / k.klicks) : '–', zahl(k.anfragen)]) }],
       braucht: ads ? undefined : ['Ads-Konto 286-402-3586 mit Google Analytics verknüpft (Property 564281734)', 'Conversion „Anfrage“ in Ads, im Tag Manager GTM-K85ZS6XF auf das Ereignis anfrage_mail oder den Klick auf den Mail-Link gelegt'] },
   ];
 };

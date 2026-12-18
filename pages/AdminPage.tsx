@@ -67,7 +67,8 @@ const PreisLinks: React.FC<{ laden: (sperren?: boolean) => Promise<{ schluessel?
   );
 };
 
-export type AnalyseDaten = { ga: GaDaten | { fehler: string }; gsc: GscDaten | { fehler: string }; plaetze?: Probe | null };
+export type AnalyseDaten = { ga: GaDaten | { fehler: string }; gsc: GscDaten | { fehler: string }; plaetze?: Probe | null;
+  eigeneAds?: { kampagnen: Kampagne[]; suchbegriffe: Kampagne[] } | { fehler: string } | null };
 const FEST: Probe = { stand: STICHPROBE_STAND, liste: STICHPROBE };
 
 const zahl = (n: number) => Math.round(n).toLocaleString('de-DE');
@@ -163,7 +164,24 @@ const Rangliste: React.FC<{ gsc: GscDaten | null; laeuft: boolean; probe: Probe 
 
 type Kennzahl = { name: string; frage: string; wert?: string; trend?: string };
 type Tabelle = { titel: string; hinweis?: string; spalten: string[]; zeilen?: (string | number)[][] };
-type Bereich = { id: 'ga' | 'gsc' | 'ads'; titel: string; was: string; zahlen: Kennzahl[]; tabellen: Tabelle[]; braucht?: string[]; fehler?: string };
+type Bereich = { id: 'ga' | 'gsc' | 'ads' | 'eigeneAds'; titel: string; was: string; zahlen: Kennzahl[]; tabellen: Tabelle[]; braucht?: string[]; fehler?: string };
+
+const adsBereich = (id: Bereich['id'], titel: string, was: string, ads: Kampagne[] | null, fehler: string | undefined, braucht: string[] | undefined, mehr: Tabelle[] = []): Bereich => {
+  const summe = (f: (k: Kampagne) => number) => ads ? ads.reduce((n, k) => n + f(k), 0) : 0;
+  const [gezeigt, klicks, kosten, anfragen] = [summe((k) => k.gezeigt), summe((k) => k.klicks), summe((k) => k.kosten), summe((k) => k.anfragen)];
+  return { id, titel, was, fehler, braucht,
+    zahlen: [
+      { name: 'Anzeigen gezeigt', frage: 'Wie oft wurden die Anzeigen angezeigt?', wert: ads ? zahl(gezeigt) : undefined },
+      { name: 'Klicks', frage: 'Wie oft wurde darauf geklickt?', wert: ads ? zahl(klicks) : undefined },
+      { name: 'Klickrate', frage: 'Von 100, die eine Anzeige sehen, klicken so viele.', wert: ads && gezeigt ? prozent(klicks / gezeigt) : undefined },
+      { name: 'Kosten', frage: 'Was wurde im Zeitraum ausgegeben?', wert: ads ? euro(kosten) : undefined },
+      { name: 'Kosten je Klick', frage: 'Was berechnet Google im Schnitt für einen Klick auf eine Anzeige?', wert: ads && klicks ? euro(kosten / klicks) : undefined },
+      { name: 'Anfragen', frage: 'Wie viele Mail-Anfragen kamen von Besuchern über Anzeigen?', wert: ads ? zahl(anfragen) : undefined },
+      { name: 'Kosten je Anfrage', frage: 'Was kostet eine Anfrage?', wert: ads && anfragen ? euro(kosten / anfragen) : undefined },
+    ],
+    tabellen: [{ titel: 'Kampagnen', spalten: ['Kampagne', 'Gezeigt', 'Klicks', 'Kosten', 'Je Klick', 'Anfragen'],
+      zeilen: ads?.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), k.klicks ? euro(k.kosten / k.klicks) : '–', zahl(k.anfragen)]) }, ...mehr] };
+};
 
 const bereiche = (d: AnalyseDaten | null): Bereich[] => {
   const ga = d && !('fehler' in d.ga) ? d.ga : null;
@@ -174,8 +192,7 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
   const wichtig = gsc?.suchbegriffe ?? [];
   const seite1 = (p: number) => p > 0 && Math.round(p) <= 10;
   const [vorn, vornVorher] = [wichtig.filter((b) => seite1(b.position)).length, wichtig.filter((b) => seite1(b.vorher)).length];
-  const summe = (f: (k: Kampagne) => number) => ads ? ads.reduce((n, k) => n + f(k), 0) : 0;
-  const [gezeigt, klicks, kosten, anfragen] = [summe((k) => k.gezeigt), summe((k) => k.klicks), summe((k) => k.kosten), summe((k) => k.anfragen)];
+  const eigen = d?.eigeneAds && 'kampagnen' in d.eigeneAds ? d.eigeneAds : null;
   return [
     { id: 'gsc', titel: 'Google-Suche', was: 'Wie gut wird A+ bei Google gefunden? Platz 1 steht ganz oben, ab Platz 11 ist man auf Seite 2, und dort klickt kaum noch jemand. Die letzten 2–3 Tage fehlen noch.',
       fehler: d && 'fehler' in d.gsc ? d.gsc.fehler : undefined,
@@ -212,20 +229,15 @@ const bereiche = (d: AnalyseDaten | null): Bereich[] => {
         { titel: 'Wo die Besucher einsteigen', hinweis: 'Die erste Seite eines Besuchs. „Gleich wieder weg“ heißt: nach dieser einen Seite gegangen. Ist der Wert hoch, überzeugt die Seite nicht.',
           spalten: ['Seite', 'Besuche', 'Gleich wieder weg'], zeilen: ga?.einstieg.map((e) => [e.seite || '/', zahl(e.sitzungen), prozent(e.absprung)]) },
       ] },
-    { id: 'ads', titel: 'Google Ads', was: 'Was bringt die bezahlte Werbung: was kostet sie, und was kommt dabei heraus? Anfragen zählen nur, wenn der Besucher im Cookie-Hinweis Statistik erlaubt hat.',
-      fehler: ga?.ads && 'fehler' in ga.ads ? ga.ads.fehler : undefined,
-      zahlen: [
-        { name: 'Anzeigen gezeigt', frage: 'Wie oft wurden die Anzeigen angezeigt?', wert: ads ? zahl(gezeigt) : undefined },
-        { name: 'Klicks', frage: 'Wie oft wurde darauf geklickt?', wert: ads ? zahl(klicks) : undefined },
-        { name: 'Klickrate', frage: 'Von 100, die eine Anzeige sehen, klicken so viele.', wert: ads && gezeigt ? prozent(klicks / gezeigt) : undefined },
-        { name: 'Kosten', frage: 'Was wurde im Zeitraum ausgegeben?', wert: ads ? euro(kosten) : undefined },
-        { name: 'Kosten je Klick', frage: 'Was berechnet Google im Schnitt für einen Klick auf eine Anzeige?', wert: ads && klicks ? euro(kosten / klicks) : undefined },
-        { name: 'Anfragen', frage: 'Wie viele Mail-Anfragen kamen von Besuchern über Anzeigen?', wert: ads ? zahl(anfragen) : undefined },
-        { name: 'Kosten je Anfrage', frage: 'Was kostet eine Anfrage?', wert: ads && anfragen ? euro(kosten / anfragen) : undefined },
-      ],
-      tabellen: [{ titel: 'Kampagnen', spalten: ['Kampagne', 'Gezeigt', 'Klicks', 'Kosten', 'Je Klick', 'Anfragen'],
-        zeilen: ads?.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), k.klicks ? euro(k.kosten / k.klicks) : '–', zahl(k.anfragen)]) }],
-      braucht: ads ? undefined : ['Ads-Konto 286-402-3586 mit Google Analytics verknüpft (Property 564281734)', 'Conversion „Anfrage“ in Ads, im Tag Manager GTM-K85ZS6XF auf das Ereignis anfrage_mail oder den Klick auf den Mail-Link gelegt'] },
+    adsBereich('ads', 'Google Ads: Agentur (Skateanlagen)', 'Konto 286-402-3586, betreut von der Agentur. Anfragen zählen nur, wenn der Besucher im Cookie-Hinweis Statistik erlaubt hat.',
+      ads, ga?.ads && 'fehler' in ga.ads ? ga.ads.fehler : undefined,
+      ads ? undefined : ['Ads-Konto 286-402-3586 mit Google Analytics verknüpft (Property 564281734)', 'Conversion „Anfrage“ in Ads, im Tag Manager GTM-K85ZS6XF auf das Ereignis anfrage_mail oder den Klick auf den Mail-Link gelegt']),
+    adsBereich('eigeneAds', 'Google Ads: eigenes Konto (Grill, Umkleide)', 'Konto 692-775-3993. Die Zahlen sind vom Vortag. Anfragen zählen nur, wenn der Besucher im Cookie-Hinweis Werbung erlaubt hat.',
+      eigen?.kampagnen ?? null, d?.eigeneAds && 'fehler' in d.eigeneAds ? d.eigeneAds.fehler : undefined,
+      eigen ? undefined : ['Google-Ads-Skript im Konto 692-775-3993 schreibt in die Tabelle, Tabellen-ID in api/analyse.ts (ADS_TABELLE)'],
+      [{ titel: 'Wonach gesucht wurde', hinweis: 'Die Suchen, bei denen eine Anzeige erschien. Steht hier etwas Unpassendes, kommt es als Ausschluss in die Kampagne.',
+        spalten: ['Suche', 'Gezeigt', 'Klicks', 'Kosten', 'Anfragen'],
+        zeilen: eigen?.suchbegriffe.map((k) => [k.name, zahl(k.gezeigt), zahl(k.klicks), euro(k.kosten), zahl(k.anfragen)]) }]),
   ];
 };
 const ZEITRAEUME = [7, 30, 90];

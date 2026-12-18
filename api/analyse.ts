@@ -27,7 +27,7 @@ const zugang = async (key: { client_email: string; private_key: string }) => {
   const jetzt = Math.floor(Date.now() / 1000);
   const kopf = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
     iss: key.client_email, aud: 'https://oauth2.googleapis.com/token', iat: jetzt, exp: jetzt + 3600,
-    scope: 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly',
+    scope: 'https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/spreadsheets.readonly',
   })}`;
   const sig = createSign('RSA-SHA256').update(kopf).sign(key.private_key, 'base64url');
   const r = await fetch('https://oauth2.googleapis.com/token', {
@@ -141,6 +141,32 @@ const gsc = async (token: string, tage: number, liste: string[]) => {
   return { ...zeile(summe.rows?.[0] ?? leer), vorher: zeile(vorher.rows?.[0] ?? leer), ...auswerten(begriffe.rows ?? [], seiten.rows ?? [], de.rows ?? [], deVorher.rows ?? [], liste) };
 };
 
+// Eigenes Ads-Konto 692-775-3993 (Grill, Umkleide): nicht mit Analytics verknüpft, damit die Agentur es nicht sieht.
+// Ein Google-Ads-Skript im Konto schreibt jede Nacht die Zahlen in diese Tabelle (Quelle: 01_SEO/Tools/ads_skript_tabelle.js).
+const ADS_TABELLE = '1zdCd0h7Y2rFfGVU5UTsyP9OpB3Wk-4-WTGBfrEi5kUw';
+
+const eigeneAds = async (token: string, tage: number) => {
+  if (!ADS_TABELLE) return null;
+  const blatt = (name: string) => fetch(`https://sheets.googleapis.com/v4/spreadsheets/${ADS_TABELLE}/values/${name}!A2:F?valueRenderOption=UNFORMATTED_VALUE`, {
+    headers: { Authorization: `Bearer ${token}` },
+  }).then((r) => r.json());
+  const [t, s] = await Promise.all([blatt('Tage'), blatt('Suchbegriffe')]);
+  if (t.error) throw new Error(t.error.message);
+  const ab = Number(tag(tage).replace(/-/g, ''));
+  // Zeilen: Datum, Name, Gezeigt, Klicks, Kosten, Anfragen; je Name im Zeitraum aufsummiert
+  const summe = (rows: unknown[][] = []) => {
+    const m = new Map<string, { name: string; gezeigt: number; klicks: number; kosten: number; anfragen: number }>();
+    for (const [datum, name, g, k, c, a] of rows) {
+      if (Number(datum) < ab) continue;
+      const z = m.get(String(name)) ?? { name: String(name), gezeigt: 0, klicks: 0, kosten: 0, anfragen: 0 };
+      z.gezeigt += Number(g); z.klicks += Number(k); z.kosten += Number(c); z.anfragen += Number(a);
+      m.set(z.name, z);
+    }
+    return [...m.values()].sort((x, y) => y.gezeigt - x.gezeigt);
+  };
+  return { kampagnen: summe(t.values), suchbegriffe: summe(s.values).slice(0, 30) };
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ fehler: 'Nur POST' });
@@ -156,12 +182,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try { key = JSON.parse(process.env.GOOGLE_SA_KEY ?? ''); } catch { return res.status(503).json({ fehler: 'Google-Zugang ist auf dem Server nicht hinterlegt.' }); }
   try {
     const token = await zugang(key);
-    const [g, s, p] = await Promise.allSettled([ga(token, tage), gsc(token, tage, liste), plaetze()]);
+    const [g, s, p, e] = await Promise.allSettled([ga(token, tage), gsc(token, tage, liste), plaetze(), eigeneAds(token, tage)]);
     return res.status(200).json({
       tage,
       plaetze: p.status === 'fulfilled' ? p.value : null,
       ga: g.status === 'fulfilled' ? g.value : { fehler: String(g.reason?.message ?? g.reason) },
       gsc: s.status === 'fulfilled' ? s.value : { fehler: String(s.reason?.message ?? s.reason) },
+      eigeneAds: e.status === 'fulfilled' ? e.value : { fehler: String(e.reason?.message ?? e.reason) },
     });
   } catch (e) {
     return res.status(502).json({ fehler: (e as Error).message });

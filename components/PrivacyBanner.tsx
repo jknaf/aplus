@@ -31,25 +31,36 @@ const safeStorage = {
 
 const GA_ID = 'G-RZLK1BN72G';
 
-// Google Analytics loads only after the visitor allowed "analytics" in this banner.
-const loadAnalytics = () => {
+// Lädt gtag.js für Analytics einmal.
+const gtagLaden = (id: string) => {
     const w = window as any;
-    if (w.gtag) return;
     w.dataLayer = w.dataLayer || [];
+    if (w.gtag) return;
     w.gtag = function () { w.dataLayer.push(arguments); };
     w.gtag('js', new Date());
-    w.gtag('config', GA_ID);
     const s = document.createElement('script');
     s.async = true;
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
     document.head.appendChild(s);
-    // Jeder Klick auf einen Mail-Link an A+ ist eine Anfrage (Kontakt, Konfigurator, Code-Anfrage, Footer).
+};
+
+// Jeder Klick auf einen Mail-Link an A+ ist eine Anfrage (Kontakt, Konfigurator, Code-Anfrage, Footer).
+const beiMailKlick = (tun: (betreff: string) => void) => {
     document.addEventListener('click', (e) => {
         const a = (e.target as Element | null)?.closest?.('a[href^="mailto:post@aplusurbandesign.com"]') as HTMLAnchorElement | null;
         if (!a) return;
-        const betreff = new URLSearchParams(a.href.split('?')[1] ?? '').get('subject') ?? '';
-        messen('anfrage_mail', { seite: location.pathname, betreff: betreff.slice(0, 100) });
+        tun(new URLSearchParams(a.href.split('?')[1] ?? '').get('subject') ?? '');
     }, true);
+};
+
+// Google Analytics loads only after the visitor allowed "analytics" in this banner.
+const loadAnalytics = () => {
+    const w = window as any;
+    if (w.__aplusGa) return;
+    w.__aplusGa = true;
+    gtagLaden(GA_ID);
+    w.gtag('config', GA_ID);
+    beiMailKlick((betreff) => messen('anfrage_mail', { seite: location.pathname, betreff: betreff.slice(0, 100) }));
 };
 
 // Ereignis an Analytics und an den Tag Manager; ohne Zustimmung passiert nichts.
@@ -71,6 +82,27 @@ const loadAds = () => {
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
     document.head.appendChild(s);
+    loadEigeneAds();
+};
+
+// Eigenes Ads-Konto von A+ (692-775-3993): direkt im Code, nicht im Tag Manager der Agentur.
+// Eigener Datenkanal statt dataLayer, damit der Tag Manager der Agentur die Einträge nicht sieht.
+const ADS_ID = 'AW-18642496172';
+const ADS_ANFRAGE = 'AW-18642496172/Q-H2CPXdos8dEKzVt7lF';
+const ADS_LAYER = 'aplusAdsLayer';
+const loadEigeneAds = () => {
+    const w = window as any;
+    if (w.__aplusAds) return;
+    w.__aplusAds = true;
+    w[ADS_LAYER] = w[ADS_LAYER] || [];
+    const ads = function (..._: unknown[]) { w[ADS_LAYER].push(arguments); };
+    ads('js', new Date());
+    ads('config', ADS_ID);
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${ADS_ID}&l=${ADS_LAYER}`;
+    document.head.appendChild(s);
+    beiMailKlick(() => ads('event', 'conversion', { send_to: ADS_ANFRAGE }));
 };
 
 const PrivacyBanner: React.FC = () => {
